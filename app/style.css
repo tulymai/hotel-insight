@@ -648,8 +648,113 @@ footer small {
     }
   }
 }
-.platform time{display:block;color:#57665c;font-size:11px}
-@media(min-width:1151px) and (max-height:810px){
-.trend{height:180px}.pie>div:first-child{max-width:116px}
-main{gap:11px;padding:13px}article{gap:11px}
+.platform time {
+  display: block;
+  color: #57665c;
+  font-size: 11px;
+}
+@media (min-width: 1151px) and (max-height: 810px) {
+  .trend {
+    height: 180px;
+  }
+  .pie > div:first-child {
+    max-width: 116px;
+  }
+  main {
+    gap: 11px;
+    padding: 13px;
+  }
+  article {
+    gap: 11px;
+  }
+}
+.scope {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  padding: 0 4px;
+  color: #405e50;
+  font-size: 12px;
+}
+.scope strong {
+  margin-left: auto;
+}
+.scope button {
+  padding: 4px 9px;
+  background: #e5eee6;
+  color: #134c32;
+}
+.innerPage header {
+  padding: 13px 20px;
+}
+.innerPage header div select {
+  font-size: clamp(22px, 2vw, 30px);
+}
+:focus-visible {
+  outline: 3px solid #ce9738;
+  outline-offset: 2px;
+}
+main section button:disabled {
+  cursor: default;
+}
+main table {
+  font-variant-numeric: tabular-nums;
+}
+main .bar {
+  grid-template-columns: 32px 85px 1fr 58px 75px;
+}
+@media (max-width: 1150px) {
+  aside {
+    scrollbar-width: thin;
+    scrollbar-color: #d4bc84 #173d29;
+  }
+  aside button {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 600px) {
+  main .bar {
+    grid-template-columns: 30px 65px 1fr 48px;
+  }
+  .innerPage header {
+    padding: 12px;
+  }
+  .scope {
+    font-size: 11px;
+  }
+  .scope strong {
+    margin-left: 0;
+  }
+  main header {
+    gap: 7px;
+  }
+  main header .filter select {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.csvNote {
+  font-size: 12px;
+  background: #fbf1dc;
+  padding: 10px 14px;
+  border-radius: 9px;
+  color: #634511;
+}
+main header > div {
+  max-width: 100%;
+  min-width: 0;
+}
+main header div select {
+  max-width: 100%;
+}
+aside button {
+  flex-shrink: 0;
 }

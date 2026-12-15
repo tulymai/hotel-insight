@@ -1,16 +1,7 @@
-import { aspects, sources, type Review } from "./service";
+import { analyze, aspects, sources, type Review } from "./service";
 export const runs = 200;
 export function ranking(rows: Review[]) {
-  const stats = aspects.map((name, i) => ({ name, i, n: 0, bad: 0 }));
-  for (const r of rows)
-    for (const t of r.mentions) {
-      const a = stats[t.aspect];
-      a.n++;
-      if (t.sentiment === 1) a.bad++;
-    }
-  return stats.sort(
-    (a, b) => b.bad * a.n - a.bad * b.n || b.n - a.n || a.i - b.i,
-  );
+ return analyze(rows).map(({name,i,total,counts})=>({name,i,n:total,bad:counts[1]}))
 }
 type Rank = ReturnType<typeof ranking>;
 export function contrast(base: Rank, other: Rank, k: number) {

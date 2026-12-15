@@ -269,14 +269,22 @@ export default function Priorities({
               </p>
               <small>
                 {fit?.sparse ? "Có nhóm dưới 10 lượt. Cần thêm mẫu. " : ""}
-                {fit ? "PRCA mô phỏng, chưa kiểm định ý nghĩa thống kê." : ""}
+                {fit ? "PRCA tham khảo, chưa kiểm định ý nghĩa thống kê." : ""}
               </small>
               <button onClick={() => showImpact(i)}>
                 Xem tác động phi đối xứng ↗
               </button>
             </div>
           </section>
-          <Plan key={i} id={i} hotel={hotel} />
+          {rows[0].year ? (
+            <section>
+              <h2>Gợi ý kiểm tra</h2>
+              {actions[i]}
+              <small>Không lưu ghi chú cho dữ liệu nhập.</small>
+            </section>
+          ) : (
+            <Plan key={i} id={i} hotel={hotel} />
+          )}
         </div>
         <section className="prProof">
           <h2>
@@ -287,7 +295,7 @@ export default function Priorities({
             <div key={x.r.id}>
               <b>{sources[x.r.source]}</b>
               <time>
-                {x.r.day}/{x.r.month}/2026
+                {x.r.day}/{x.r.month}/{x.r.year ?? 2026}
               </time>
               <p>“{x.quote}”</p>
               <small>Điểm toàn bài · {x.r.score}/10</small>

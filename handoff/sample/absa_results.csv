@@ -1,0 +1,7 @@
+review_id,aspect,sentiment,evidence_text,confidence
+R01,Nhân viên,positive,NV thân thiện,
+R01,Wifi,negative,wifi yếu,
+R02,Vệ sinh,negative,Phòng ko sạch,
+R03,Vị trí,neutral,Vị trí bình thường,
+R04,Ăn sáng,positive,Bữa sáng rất ngon,
+R05,Cách âm,negative,Phòng rất ồn,

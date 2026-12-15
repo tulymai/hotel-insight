@@ -71,8 +71,8 @@ export default function Impact({
         <Scale size={24} />
         <div>
           <h2>Tác động phi đối xứng</h2>Ước lượng PRCA minh họa từ{" "}
-          {rows.length.toLocaleString("vi-VN")} đánh giá mô phỏng · Điểm tổng
-          thể trên thang 10
+          {rows.length.toLocaleString("vi-VN")} đánh giá · Điểm tổng thể trên
+          thang 10
         </div>
         <details>
           <summary>Cách tính</summary>

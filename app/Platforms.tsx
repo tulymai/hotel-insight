@@ -6,11 +6,9 @@ import "./platforms.css";
 const fmt = (v: number) =>
   v.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
 function summarize(rows: Review[]) {
-  const byAspect = analyze(rows).sort((a, b) => a.i - b.i);
-  const rates = byAspect.map((x) => (x.total ? x.counts[1] / x.total : -1));
-  const ranks = rates.map((v) =>
-    v < 0 ? null : 1 + rates.filter((x) => x > v).length,
-  );
+  const sorted = analyze(rows);
+  const byAspect = [...sorted].sort((a, b) => a.i - b.i);
+  const ranks = byAspect.map((x) => (x.total ? sorted.indexOf(x) + 1 : null));
   return {
     byAspect,
     ranks,
@@ -20,7 +18,7 @@ function summarize(rows: Review[]) {
       : "—",
   };
 }
-const names = [...sources, "Gộp 3 nguồn"];
+const names = [...sources, "Tổng hợp"];
 export default function Platforms({
   rows,
   open,
@@ -268,7 +266,8 @@ export default function Platforms({
         </div>
         <p>
           Xếp hạng tạm theo tỷ lệ tiêu cực giảm dần, độc lập với bộ lọc cảm xúc
-          phía trên. Tỷ lệ bằng nhau được xếp cùng hạng.
+          phía trên. Nếu bằng tỷ lệ, ưu tiên nhiều lượt đề cập hơn rồi đến thứ
+          tự dịch vụ.
         </p>
         <div className="pcScroll">
           <table className="pcRanks">
@@ -276,7 +275,7 @@ export default function Platforms({
               <tr>
                 <th>Dịch vụ</th>
                 <th>{sources[source]}</th>
-                <th>Gộp 3 nguồn</th>
+                <th>Tổng hợp</th>
                 <th>Sau khi gộp</th>
               </tr>
             </thead>

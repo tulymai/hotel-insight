@@ -21,7 +21,7 @@ function fold(s: string) {
     .trim();
 }
 function date(r: Review) {
-  return [r.day, r.month, 2026].join("/");
+  return [r.day, r.month, r.year ?? 2026].join("/");
 }
 function marked(r: Review, after = false) {
   const text = after ? r.normalized : r.text;
@@ -282,8 +282,10 @@ export default function Explorer({
                 </div>
               ))}
               <small>
-                Điểm tổng thể và nhãn từng khía cạnh là dữ liệu mô phỏng. Một
-                đánh giá có thể nhắc đến nhiều dịch vụ.
+                {active.year
+                  ? "Dữ liệu CSV đã nhập."
+                  : "Điểm tổng thể và nhãn từng khía cạnh là dữ liệu mô phỏng."}{" "}
+                Một đánh giá có thể nhắc đến nhiều dịch vụ.
               </small>
             </section>
           </div>

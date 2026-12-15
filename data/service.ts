@@ -54,6 +54,7 @@ const positive = [
 ];
 export type Mention = { aspect: number; sentiment: number; quote: string };
 export type Review = {
+  year?: number;
   mentions: Mention[];
   id: string;
   hotel: number;
@@ -119,34 +120,12 @@ export function getReviews(hotel: number, month: number): Review[] {
   }).sort((a, b) => b.day - a.day);
 }
 export function analyze(rows: Review[]) {
-  return aspects
-    .map((name, i) => {
-      const list = rows.flatMap((r) =>
-        r.mentions
-          .filter((t) => t.aspect === i)
-          .map((t) => ({ score: r.score, sentiment: t.sentiment })),
-      );
-      const counts = labels.map(
-        (_, s) => list.filter((r) => r.sentiment === s).length,
-      );
-      const mean = (items: { score: number }[]) =>
-        items.reduce((a, r) => a + r.score, 0) / items.length;
-      const delta = [0, 1].map((s) =>
-        counts[s] && counts[2]
-          ? (
-              mean(list.filter((r) => r.sentiment === s)) -
-              mean(list.filter((r) => r.sentiment === 2))
-            ).toFixed(2)
-          : "—",
-      );
-      return {
-        name,
-        i,
-        counts,
-        delta,
-        total: list.length,
-        priority: Math.round((100 * counts[1]) / (list.length || 1)),
-      };
-    })
-    .sort((a, b) => b.priority - a.priority);
+ const metrics=aspects.map((name,i)=>({name,i,counts:[0,0,0],total:0,priority:0}))
+ for(const row of rows) for(const t of row.mentions){
+ const m=metrics[t.aspect]
+ m.counts[t.sentiment]++
+ m.total++
+ }
+ for(const m of metrics) if(m.total)m.priority=Math.round(1000*m.counts[1]/m.total)/10
+ return metrics.sort((a,b)=>b.counts[1]*a.total-a.counts[1]*b.total||b.total-a.total||a.i-b.i)
 }

@@ -45,7 +45,10 @@ export default function AspectView({
   const negative = entries.filter((t) => t.sentiment === 1);
   const periods = Array.from({ length: 5 }, (_, i) => {
     const start = 1 + 6 * i,
-      end = i === 4 && month === 10 ? 31 : start + 5;
+      end =
+        i === 4
+          ? new Date(rows[0].year ?? 2026, month, 0).getDate()
+          : start + 5;
     const part = entries.filter(
       (t) => t.review.day >= start && t.review.day <= end,
     );
@@ -212,7 +215,7 @@ export default function AspectView({
               “{negative[0].quote}”
               <small>
                 {sources[negative[0].review.source]} · {negative[0].review.day}/
-                {month}/2026
+                {month}/{rows[0].year ?? 2026}
               </small>
             </blockquote>
           ) : (

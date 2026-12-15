@@ -1,0 +1,1 @@
+run_id,hotel_id,date_from,date_to,platform_scope,aspect,n_positive,n_negative,n_neutral,reward,penalty,ia,performance,category,ci_low,ci_high

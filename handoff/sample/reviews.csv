@@ -1,0 +1,6 @@
+review_id,hotel_id,platform,review_date,original_text,normalized_text,original_rating,rating_scale,normalized_rating,overall_sentiment
+R01,H01,Google Maps,2026-11-01,NV thân thiện nhưng wifi yếu.,Nhân viên thân thiện nhưng wifi yếu.,4,5,8,positive
+R02,H01,Agoda,2026-11-02,Phòng ko sạch.,Phòng không sạch.,5,10,5,negative
+R03,H01,Booking.com,2026-11-03,Vị trí bình thường.,Vị trí bình thường.,7,10,7,neutral
+R04,H01,Google Maps,2026-11-04,Bữa sáng rất ngon.,Bữa sáng rất ngon.,5,5,10,positive
+R05,H01,Agoda,2026-11-05,Phòng rất ồn.,Phòng rất ồn.,4,10,4,negative
