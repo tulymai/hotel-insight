@@ -1,0 +1,273 @@
+.av,
+.avStats,
+.avBody,
+.avNumbers {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.av {
+  grid-template-columns: 100%;
+  font-size: 13px;
+  color: #193c30;
+}
+.avStats,
+.avNumbers {
+  grid-template-columns: repeat(3, 1fr);
+}
+.avStats section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.avStats svg {
+  width: 45px;
+  height: 45px;
+  padding: 11px;
+  background: #eaf5ed;
+  border-radius: 50%;
+  color: #217951;
+}
+.avStats section:nth-child(2) svg {
+  background: #faf2dd;
+  color: #b58129;
+}
+.avStats section:last-child svg {
+  background: #ffebe0;
+  color: #b94e30;
+}
+.avStats strong {
+  display: block;
+  font-size: 23px;
+}
+.av small {
+  font-size: 12px;
+  color: #566960;
+  margin: 2px 0;
+  opacity: 1;
+}
+.avBody {
+  grid-template-columns: 1.45fr 1fr;
+}
+.avTools,
+.avLegend,
+.avLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.avTools select,
+.avTools button {
+  padding: 8px;
+  font-size: 12px;
+  margin: 0;
+}
+.avTools button[aria-pressed="true"],
+.avNext {
+  background: #174832;
+  color: white;
+}
+.avLegend {
+  justify-content: start;
+  gap: 18px;
+  padding: 18px 0;
+}
+.av i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.av [data-t="0"] {
+  background: #197658;
+  color: white;
+}
+.av [data-t="2"] {
+  background: #d6dfd9;
+  color: #243930;
+}
+.av [data-t="1"] {
+  background: #be503a;
+  color: white;
+}
+.avRow {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  align-items: center;
+  padding: 9px;
+  border-radius: 10px;
+  margin-bottom: 5px;
+}
+.avRow.picked {
+  background: #eef5ef;
+  box-shadow: inset 3px 0 #186048;
+}
+.avName,
+.avTable button {
+  background: none;
+  padding: 3px;
+  text-align: left;
+  font-weight: 600;
+}
+.avName small {
+  font-weight: 400;
+}
+.avStack {
+  display: flex;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #f6f7f5;
+}
+.avStack button {
+  border-radius: 0;
+  padding: 0;
+  height: 34px;
+  font-size: 11px;
+  transition: width 0.3s;
+  overflow: hidden;
+}
+.avStack button:hover,
+.avStack button:focus-visible {
+  filter: brightness(0.8);
+  outline: 2px solid #dfb872;
+  outline-offset: -3px;
+}
+.avBody .avDetail {
+  padding: 0 18px 16px;
+}
+.avTitle {
+  background: linear-gradient(120deg, #123826, #22543f);
+  color: white;
+  margin: 0 -18px 14px;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+}
+.avTitle h2 {
+  font: 600 25px "Playfair Display";
+  margin: 0;
+}
+.avTitle small {
+  grid-column: span 2;
+  color: #f2d7a2;
+  letter-spacing: 1.5px;
+  font-size: 10px;
+}
+.avTitle span {
+  text-align: right;
+}
+.avNumbers {
+  gap: 5px;
+}
+.avNumbers button {
+  background: #f8f8f5;
+  padding: 7px 2px;
+  font-size: 11px;
+}
+.avNumbers b {
+  display: block;
+  font-size: 19px;
+}
+.av h3 {
+  font-size: 14px;
+  margin: 14px 0 7px;
+}
+.avTrend {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  font-size: 11px;
+}
+.avTrend > div > div {
+  margin: 5px auto;
+  background: #f7efea;
+  height: 64px;
+  width: 24px;
+  display: flex;
+  align-items: end;
+  border-radius: 5px;
+}
+.avTrend i {
+  background: #be503a;
+  border-radius: 4px;
+  width: 100%;
+  margin: 0;
+}
+.av blockquote {
+  background: #fcf7ec;
+  border-left: 3px solid #dab373;
+  margin: 0;
+  padding: 10px;
+}
+.av .avLink {
+  background: none;
+  padding: 9px 0;
+  color: #176a4c;
+}
+.avNext {
+  width: 100%;
+  font-weight: 600;
+}
+.avTable table {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.avTable th {
+  background: #eef5ef;
+}
+@media (max-width: 1050px) {
+  .avBody {
+    grid-template-columns: 100%;
+  }
+  .avStats svg {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .avStats {
+    grid-template-columns: 100%;
+    gap: 5px;
+  }
+  .avStats section {
+    padding: 8px;
+  }
+  .avStats section div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+  .avStats strong {
+    font-size: 15px;
+  }
+  .avStats small {
+    width: 100%;
+    font-size: 10px;
+  }
+  .avRow {
+    grid-template-columns: 77px 1fr;
+    padding: 5px;
+  }
+  .avStack button {
+    font-size: 9px;
+  }
+  .avLegend {
+    font-size: 11px;
+    gap: 10px;
+  }
+  .avStack button[data-t="2"] {
+    font-size: 0;
+  }
+  .avNumbers i {
+    margin-right: 2px;
+  }
+  .avDetail .avTitle h2 {
+    font-size: 21px;
+  }
+}

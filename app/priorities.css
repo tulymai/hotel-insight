@@ -1,0 +1,282 @@
+.pr,
+.prGrid,
+.prDetail,
+.prNumbers {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  align-items: start;
+}
+.pr,
+.prDetail {
+  grid-template-columns: 100%;
+}
+.pr {
+  font-size: 13px;
+  color: #193b2c;
+}
+.prGrid {
+  grid-template-columns: 1fr 1.35fr 1fr;
+}
+.pr h2,
+.prBanner,
+.prBanner button,
+.prHead,
+.prProof button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.pr small {
+  font-size: 11px;
+  color: #50665b;
+  opacity: 1;
+}
+.pr h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.pr .prBanner {
+  background: linear-gradient(105deg, #113726, #24553b);
+  color: #fff;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.prBanner h2,
+.prHead h2 {
+  font: 600 25px "Playfair Display";
+}
+.prBanner small {
+  color: #f6d8a5;
+  letter-spacing: 1px;
+  margin: 0;
+}
+.prBanner p {
+  margin: 0;
+  border-left: 1px solid #ffffff45;
+  padding-left: 20px;
+}
+.prBanner button {
+  background: #f2d79e;
+  margin-left: auto;
+  font-weight: 600;
+  color: #123825;
+}
+.prToggle {
+  display: flex;
+  background: #f0f3ef;
+  padding: 4px;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+.prToggle button {
+  flex: 1;
+  font-size: 12px;
+  padding: 7px 3px;
+  background: none;
+}
+.prToggle button[aria-pressed="true"] {
+  background: #1b5038;
+  color: white;
+}
+.pr .prRow {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  background: white;
+  padding: 12px 8px;
+  margin: 3px 0;
+  border-bottom: 1px solid #eff1ee;
+}
+.prRow[aria-pressed="true"] {
+  background: #edf6ee;
+  box-shadow: inset 3px 0 #19744d;
+}
+.prRow span {
+  border-radius: 7px;
+  text-align: center;
+  background: #f6efdf;
+  color: #855816;
+  height: 26px;
+  line-height: 26px;
+}
+.prRow strong {
+  float: right;
+}
+.prRow i,
+.prRow em {
+  display: block;
+  background: #e3e8e2;
+  border-radius: 8px;
+  height: 7px;
+  margin-top: 8px;
+}
+.prRow em {
+  background: #c76449;
+}
+.prRow small {
+  margin: 6px 0 0;
+}
+.prHead {
+  justify-content: space-between;
+}
+.prHead b {
+  padding: 5px 10px;
+  background: #f8eddb;
+  color: #765321;
+  border-radius: 18px;
+  font-size: 12px;
+}
+.prNumbers {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+.prNumbers div {
+  padding: 8px 1px;
+  font-size: 11px;
+  background: #f1f3f5;
+  border-radius: 9px;
+  text-align: center;
+}
+.prNumbers div:first-child {
+  background: #fff0e9;
+  color: #943a20;
+}
+.prNumbers div:nth-child(2) {
+  background: #eaf5ec;
+  color: #135b3c;
+}
+.prNumbers strong {
+  display: block;
+  font-size: 21px;
+}
+.prSource {
+  display: grid;
+  grid-template-columns: 1fr 1fr 53px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ebeee8;
+  font-size: 12px;
+}
+.prSource b {
+  text-align: right;
+}
+.prSource span {
+  color: #52665a;
+}
+.prImpact {
+  background: #f8f6f0;
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 12px;
+}
+.prImpact p {
+  margin: 4px 0;
+}
+.prImpact button {
+  padding: 0;
+  background: none;
+  color: #14593b;
+  font-weight: 600;
+  font-size: 12px;
+}
+.prPlan h2 span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.prPlan label {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  color: #1d3c30;
+  letter-spacing: 0;
+  font-size: 13px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.prPlan input {
+  accent-color: #176344;
+  margin: 3px;
+}
+.prPlan input:checked + span {
+  text-decoration: line-through;
+  color: #647669;
+}
+.prPlan textarea {
+  width: 100%;
+  border: 1px solid #d9e0d8;
+  border-radius: 8px;
+  padding: 10px;
+  font: inherit;
+  margin-top: 9px;
+  resize: vertical;
+}
+.prProof > div {
+  border-top: 1px solid #e0e6e1;
+  padding: 15px 0 10px;
+}
+.prProof time {
+  float: right;
+  font-size: 11px;
+  color: #66796e;
+}
+.prProof > div p {
+  border-left: 3px solid #dfbd7d;
+  padding: 9px;
+  background: #faf7ee;
+  margin: 8px 0 0;
+}
+.prProof button {
+  background: #184832;
+  color: white;
+  justify-content: center;
+  width: 100%;
+  font-size: 12px;
+}
+.prProof > p {
+  font-size: 12px;
+  color: #50665b;
+}
+@media (max-width: 1280px) {
+  .prGrid {
+    grid-template-columns: 1fr 1.3fr;
+  }
+  .prDetail {
+    grid-row: span 2;
+  }
+  .prProof {
+    grid-column: 1;
+  }
+}
+@media (max-width: 830px) {
+  .prGrid {
+    grid-template-columns: 100%;
+  }
+  .prBanner p {
+    border: none;
+    padding: 0;
+  }
+  .prBanner button {
+    margin: 0;
+  }
+  .prGrid .prRow {
+    padding: 6px;
+  }
+  .prRow i {
+    display: none;
+  }
+  .prRow small {
+    margin: 0;
+  }
+  .prSource {
+    font-size: 11px;
+  }
+  .pr .prBanner {
+    gap: 10px;
+  }
+  .prHead h2 {
+    font-size: 21px;
+  }
+}

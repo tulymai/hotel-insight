@@ -1,0 +1,267 @@
+.pc,
+.pcCards,
+.pcGrid {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.pc {
+  grid-template-columns: 100%;
+  color: #19372b;
+  font-size: 13px;
+}
+.pcCards {
+  grid-template-columns: repeat(3, 1fr);
+}
+.pcGrid {
+  grid-template-columns: 1.95fr 1fr;
+}
+.pcLogo,
+.pcHead,
+.pcMetrics,
+.pcKey,
+.pcTop > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pcLogo {
+  font-size: 15px;
+  font-weight: 600;
+}
+.pcLogo b {
+  background: #eef4fc;
+  color: #3269bb;
+  padding: 3px 7px;
+  border-radius: 7px;
+}
+.pcCards section:nth-child(2) b {
+  color: #80398a;
+  background: #f6eefb;
+}
+.pcCards section:last-child b {
+  color: white;
+  background: #143e8a;
+}
+.pcLogo span {
+  margin-left: auto;
+  font-size: 13px;
+  color: #52665a;
+}
+.pcMetrics,
+.pcHead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.pcMetrics {
+  margin: 6px 0;
+  color: #57665c;
+}
+.pcMetrics strong {
+  font-size: 21px;
+  color: #203c30;
+}
+.pcTrack,
+.pcLine i {
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  background: #edf0ed;
+}
+.pcTrack div,
+.pcLine em {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: #247456;
+}
+.pcCards section:nth-child(2) .pcTrack div {
+  background: #d6a960;
+}
+.pcCards section:last-child .pcTrack div {
+  background: #86a689;
+}
+.pc h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.pc p,
+.pcKey,
+.pc small {
+  font-size: 12px;
+  color: #51635c;
+  opacity: 1;
+}
+.pcHead button,
+.pcHead select {
+  font-size: 12px;
+  padding: 8px;
+  margin: 0;
+}
+.pc button[aria-pressed="true"] {
+  background: #16432f;
+  color: white;
+}
+.pcScroll {
+  overflow-x: auto;
+}
+.pc table {
+  margin: 0;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  min-width: 515px;
+  table-layout: fixed;
+}
+.pc td,
+.pc th {
+  border: none;
+  text-align: center;
+  padding: 0;
+  font-size: 12px;
+}
+.pc th:first-child {
+  text-align: left;
+  width: 17%;
+}
+.pc th {
+  padding: 5px 0;
+}
+.pc table button {
+  width: 100%;
+  padding: 6px 1px;
+  color: #1d3028;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.pc table small {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: #434e49;
+}
+.pc td:last-child button {
+  box-shadow: inset 0 0 0 1px #19412d32;
+}
+.pcKey {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.pcKey i {
+  width: 95px;
+  height: 10px;
+  border-radius: 6px;
+}
+.pcKey span {
+  margin-left: auto;
+}
+.pc .pcInsight {
+  padding: 0 19px 10px;
+}
+.pcTop {
+  margin: 0 -19px 8px;
+  padding: 20px;
+  background: linear-gradient(110deg, #103423, #205439);
+  color: white;
+}
+.pcTop > div {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #f4d89a;
+}
+.pcTop h2 {
+  font: 600 26px "Playfair Display";
+  margin: 7px 0;
+}
+.pcTop strong {
+  font-size: 23px;
+  color: #ffdfa8;
+}
+.pcTop p {
+  color: #f4f5ee;
+  margin: 4px 0;
+}
+.pcLine {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  text-align: left;
+  background: none;
+  gap: 7px;
+  padding: 9px 0;
+}
+.pcLine i {
+  grid-column: span 3;
+}
+.pcLine:last-of-type em {
+  background: #bd923e;
+}
+.pcInsight svg {
+  vertical-align: middle;
+}
+.pc .pcRanks td,
+.pc .pcRanks th {
+  border-bottom: 1px solid #edf0eb;
+}
+.pc .pcRanks button {
+  width: 55px;
+  color: #145232;
+  background: #eff5ed;
+}
+.pc button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+@media (max-width: 1250px) {
+  .pcGrid {
+    grid-template-columns: 100%;
+  }
+  .pc .pcInsight {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+  .pcTop,
+  .pcInsight p {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 700px) {
+  .pcCards {
+    grid-template-columns: 100%;
+    gap: 5px;
+  }
+  .pcCards section {
+    padding: 9px;
+  }
+  .pcLogo {
+    font-size: 13px;
+  }
+  .pcMetrics {
+    margin: 3px 0;
+    font-size: 11px;
+  }
+  .pcMetrics strong {
+    font-size: 15px;
+  }
+  .pc .pcInsight {
+    display: block;
+  }
+  .pcHead button {
+    font-size: 11px;
+  }
+  .pc table th:first-child {
+    position: sticky;
+    left: 0;
+    background: white;
+    z-index: 1;
+  }
+  .pcKey span {
+    margin: 0;
+  }
+  .pc h2 {
+    font-size: 16px;
+  }
+}

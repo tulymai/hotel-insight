@@ -1,0 +1,233 @@
+.im,
+.imGrid,
+.imMatrix,
+.imPair {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.im {
+  grid-template-columns: 100%;
+  font-size: 13px;
+  color: #173c2e;
+}
+.imGrid {
+  grid-template-columns: 1.65fr 1fr;
+}
+.imIntro,
+.imHead,
+.imLegend,
+.imAxis {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.imIntro h2,
+.imHead h2 {
+  margin: 0;
+}
+.imIntro > div {
+  flex: 1;
+}
+.imIntro details {
+  margin-left: auto;
+}
+.imIntro details[open] {
+  width: 100%;
+}
+.im summary {
+  cursor: pointer;
+  color: #146146;
+  font-weight: 600;
+}
+.imHead,
+.imAxis {
+  justify-content: space-between;
+}
+.imHead select {
+  margin: 0;
+  font-size: 12px;
+}
+.imLegend {
+  justify-content: center;
+  gap: 24px;
+  margin: 14px auto;
+}
+.imLegend span:first-child,
+.imPair button:first-child strong {
+  color: #b74932;
+}
+.imLegend span:last-child,
+.imPair strong {
+  color: #117451;
+}
+.imAxis {
+  margin: 0 48px 0 141px;
+  color: #566861;
+  font-size: 11px;
+}
+.im .imRow {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  text-align: left;
+  background: white;
+  padding: 8px 49px 8px 9px;
+  width: 100%;
+  border-bottom: 1px solid #eef1ee;
+  font-size: 13px;
+}
+.imRow[aria-pressed="true"] {
+  background: #eff6ef;
+  box-shadow: inset 3px 0 #207656;
+}
+.imRow > div {
+  margin-left: 44px;
+  background: linear-gradient(
+    90deg,
+    transparent calc(50% - 0.5px),
+    #809689 50%,
+    transparent calc(50% + 0.5px)
+  );
+  border-inline: 1px dashed #d9e2d9;
+}
+.imLane {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+}
+.imLane i {
+  position: absolute;
+  background: #cd674c;
+  height: 13px;
+  border-radius: 4px;
+}
+.imLane:last-child i {
+  background: #218060;
+}
+.imLane b {
+  position: absolute;
+  padding: 0 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.im small {
+  font-size: 12px;
+  opacity: 1;
+  color: #55685c;
+  margin: 11px 0 0;
+}
+.im .imSide {
+  padding: 0 18px 16px;
+}
+.imGreen {
+  margin: 0 -18px 14px;
+  padding: 18px 20px;
+  background: linear-gradient(115deg, #103623, #24543e);
+  color: white;
+}
+.imGreen small {
+  color: #f3d7a0;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin: 0;
+}
+.imGreen h2 {
+  font: 600 26px "Playfair Display";
+  margin: 5px 0;
+}
+.imGreen strong {
+  font-size: 20px;
+  color: #f4d69d;
+  margin-left: 5px;
+}
+.imGreen p {
+  margin: 5px 0 0;
+}
+.imPair,
+.imMatrix {
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.imPair button {
+  font-size: 12px;
+  background: #f8f6f1;
+}
+.imPair strong {
+  display: block;
+  font-size: 20px;
+}
+.imQuote {
+  display: block;
+  text-align: left;
+  width: 100%;
+  background: none;
+  border-top: 1px solid #e4ebe4;
+  padding: 9px 0;
+  font-size: 12px;
+}
+.imQuote b {
+  display: block;
+  margin-bottom: 4px;
+}
+.imGo,
+.imMatrix button[aria-pressed="true"] {
+  background: #154631;
+  color: white;
+}
+.imGo {
+  width: 100%;
+  margin-top: 9px;
+}
+.imMatrix > div {
+  padding: 15px;
+  background: #faf4ec;
+  border-radius: 11px;
+}
+.imMatrix > div:nth-child(n + 3) {
+  background: #eff5ee;
+}
+.imMatrix button,
+.imMatrix span {
+  display: inline-block;
+  padding: 7px;
+  margin: 8px 4px 0 0;
+  background: white;
+  font-size: 12px;
+}
+.imMatrix button + span {
+  display: none;
+}
+@media (max-width: 1080px) {
+  .imGrid {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .imMatrix {
+    grid-template-columns: 100%;
+  }
+  .imIntro > div {
+    flex-basis: 80%;
+  }
+  .im .imRow {
+    grid-template-columns: 68px 1fr;
+    padding: 6px 37px 6px 5px;
+    font-size: 11px;
+  }
+  .imRow > div {
+    margin-left: 35px;
+  }
+  .imAxis {
+    margin: 0 37px 0 108px;
+  }
+  .imLane b {
+    font-size: 10px;
+    padding: 0 2px;
+  }
+  .imIntro details {
+    margin: 0;
+  }
+}

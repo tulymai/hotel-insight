@@ -1,0 +1,303 @@
+.rx {
+  --green: #18543a;
+  --line: #e5e9e3;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 100%;
+  font-size: 13px;
+}
+.rx button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--green);
+  background: transparent;
+  padding: 5px;
+}
+.rx button:focus-visible,
+.rx select:focus-visible,
+.rx input:focus-visible {
+  outline: 2px solid #b58225;
+  outline-offset: 1px;
+}
+.rxHead,
+.rxChoices,
+.rxTitle,
+.rxTags,
+.rxPager,
+.rxMeta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.rxHead {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.rxHead h2 {
+  margin: 0;
+}
+.rxHead h2 span {
+  display: inline-block;
+  background: #e5f0e8;
+  color: var(--green);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+.rxFields {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 10px;
+}
+.rxFields div {
+  position: relative;
+  min-width: 0;
+}
+.rxFields svg {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  color: #607369;
+}
+.rxFields input,
+.rxFields select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  height: 42px;
+  border: 1px solid #dce2da;
+  background: #fcfdfb;
+  font-size: 13px;
+}
+.rxFields input {
+  padding-left: 38px;
+  cursor: text;
+}
+.rxChoices {
+  margin-top: 12px;
+  column-gap: 24px;
+}
+.rxChoices label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #44534b;
+  letter-spacing: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.rxChoices input {
+  accent-color: var(--green);
+  margin: 0;
+  width: 15px;
+  height: 15px;
+}
+.rxGrid {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.rxList {
+  padding: 6px;
+}
+.rx .rxRow {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  color: inherit;
+  gap: 6px;
+  padding: 13px 16px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--line);
+  border-radius: 9px;
+}
+.rx .rxRow:hover {
+  background: #f7f8f4;
+  filter: none;
+  text-decoration: none;
+}
+.rx .rxRow[aria-pressed="true"] {
+  border-color: #9cbba7;
+  background: #f0f7f1;
+  box-shadow: inset 3px 0 var(--green);
+}
+.rxMeta {
+  color: #647269;
+  font-size: 12px;
+  gap: 6px;
+}
+.rxMeta b {
+  color: var(--green);
+}
+.rxMeta strong {
+  margin-left: auto;
+  color: #78551a;
+}
+.rxText {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.rxTags {
+  font-size: 12px;
+}
+.rxTags svg {
+  color: var(--green);
+  margin-left: auto;
+}
+.rxTags span {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: #edf0f4;
+  color: #455265;
+}
+.rxTags [data-tone="0"] {
+  background: #dff1e6;
+  color: #166241;
+}
+.rxTags [data-tone="1"] {
+  background: #ffebe1;
+  color: #973b20;
+}
+.rxSide {
+  min-width: 0;
+  position: sticky;
+  top: 12px;
+}
+.rxSide section {
+  padding: 20px;
+}
+.rxTitle {
+  font-size: 18px;
+  color: var(--green);
+  font-weight: 600;
+}
+.rxTitle span {
+  margin-left: auto;
+  font-size: 11px;
+  color: #6a786f;
+  font-weight: 400;
+}
+.rxSide p {
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+.rxCompare {
+  margin: 16px 0;
+  border: 1px solid #eee6d7;
+  background: #fcfaf5;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 14px;
+}
+.rxCompare b {
+  font-size: 12px;
+  color: #6e5939;
+}
+.rxCompare p:first-of-type {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eae4d8;
+}
+.rxCompare mark {
+  background: #f8dfaa;
+  padding: 1px 2px;
+  border-radius: 4px;
+  color: #684b14;
+}
+.rxCompare p:last-of-type mark {
+  background: #c9ebd6;
+  color: #145635;
+}
+.rx h3 {
+  font-size: 16px;
+  margin: 12px 0;
+}
+.rxEvidence {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.rxEvidence b {
+  font-size: 14px;
+}
+.rxEvidence p {
+  color: #526258;
+}
+.rxEvidence button {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.rxSide small {
+  color: #637369;
+  opacity: 1;
+}
+.rxPager {
+  padding: 10px;
+  font-size: 12px;
+}
+.rxPager span {
+  margin-right: auto;
+}
+.rxPager button {
+  background: #edf4ee;
+}
+.rxPager button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.rxEmpty {
+  text-align: center;
+  padding: 48px 10px;
+}
+.rxEmpty button {
+  margin: auto;
+  background: #eaf3ec;
+  padding: 10px;
+}
+@media (max-width: 1000px) {
+  .rxGrid {
+    grid-template-columns: 100%;
+  }
+  .rxSide {
+    position: static;
+  }
+  .rxFields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .rxFields div,
+  .rxFields select:last-child {
+    grid-column: span 2;
+  }
+  .rxFields select {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .rx .rxRow {
+    padding: 12px 8px;
+  }
+  .rxTags {
+    gap: 4px;
+  }
+  .rxTags span {
+    font-size: 10px;
+  }
+  .rxSide section {
+    padding: 13px;
+  }
+  .rxHead button {
+    padding: 0;
+  }
+  .rxPager {
+    gap: 6px;
+  }
+  .rxHead h2 {
+    font-size: 16px;
+  }
+}
