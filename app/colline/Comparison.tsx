@@ -53,14 +53,14 @@ export default function Comparison({direct, balanced, mode, setMode, drill, expl
           <span className="mcShift" data-dir={Math.sign(shift)}>{shift===0?"Giữ hạng":shift>0?"↑ Tăng "+shift:"↓ Giảm "+Math.abs(shift)}</span>
         </button>
       })}
-      <p className="mcHint">Xếp theo Direct. Δ điểm = Balanced − Direct. Thanh dài hơn thể hiện mức ưu tiên cao hơn trên cùng thang đo. Chọn nhóm để xem Top 3 vấn đề và bình luận.</p>
+      <p className="mcHint">Xếp theo Direct. Δ điểm = Balanced − Direct. Thanh dài hơn thể hiện mức ưu tiên cao hơn trên cùng thang đo. Chọn nhóm để xem biểu đồ chi tiết và bình luận.</p>
     </> : <>
       <p className="mcHint">{mode==="Direct" ? "Mỗi đánh giá có trọng số như nhau." : "Agoda, Booking.com và Google Maps mỗi nền tảng chiếm ⅓ tổng trọng số."} Top 1 và Top 3 là tần suất nhóm đứng đầu và nằm trong ba vị trí đầu qua {groups[0].boot.n_bootstrap} lần lấy mẫu bootstrap.</p>
       {groups.map(x=><div className="mcSingle" key={x.aspect}>
         <h3>0{x.rank}　{x.aspect}</h3><b>{format(+x.priority_score)} điểm</b>
         <span>Top 1　{pct(x.boot.top1_frequency)}　·　Top 3　{pct(x.boot.top_k_frequency)}</span>
         <p>{x.recommendation}</p>
-        <button onClick={()=>drill(x.aspect)}>Top 3 vấn đề →</button>
+        <button onClick={()=>drill(x.aspect)}>Biểu đồ chi tiết →</button>
         <button onClick={()=>explore(x.aspect,"","Tiêu cực")}>Đánh giá tiêu cực →</button>
       </div>)}
     </>}

@@ -123,9 +123,9 @@ export function loadColline(files: Record<string, string>) {
   const examples = tables[8] || [];
   const issues = details.map((x): RowWithEvidence => {
     const evidence = examples.filter(y => y.aspect_group === x.aspect_group && y.aspect === x.aspect);
-    check(x.hotel_id === "DL001" && x.aspect?.trim() && x.action?.trim() && x.department?.trim() && x.kpi?.trim()
-      && /^[123]$/.test(x.issue_rank) && groups.some(g => g.aspect === x.aspect_group)
-      && /^[1-9]\d*$/.test(x.total_reviews) && /^[1-9]\d*$/.test(x.negative_count)
+    check(x.hotel_id === "DL001" && x.aspect?.trim() && ((+x.issue_rank > 3 && !x.action && !x.department && !x.kpi) || (x.action?.trim() && x.department?.trim() && x.kpi?.trim()))
+      && /^[1-9]$/.test(x.issue_rank) && groups.some(g => g.aspect === x.aspect_group)
+      && /^[1-9]\d*$/.test(x.total_reviews) && /^(0|[1-9]\d*)$/.test(x.negative_count)
       && +x.negative_count <= +x.total_reviews && +x.total_reviews <= r.length
       && Math.abs(+x.negative_rate - +x.negative_count / +x.total_reviews) < 0.0001,
       "recommendation_details.csv");
@@ -138,7 +138,7 @@ export function loadColline(files: Record<string, string>) {
   if (extended) {
     for (const g of groups) {
       const list = details.filter(x => x.aspect_group === g.aspect);
-      check(list.length === 3 && unique(list,"issue_rank") && unique(list,"aspect"), "Top 3 · " + g.aspect);
+      check(list.length >= 3 && list.every(x=>+x.issue_rank<=list.length) && unique(list,"issue_rank") && unique(list,"aspect"), "Top 3 · " + g.aspect);
     }
     check(issues.reduce((n,x) => n+x.evidence.length,0) === examples.length, "dashboard_evidence.csv");
   }

@@ -6,6 +6,8 @@ import Pending from "./Pending";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { labels, loadColline, names, optionalNames } from "../../data/colline";
 import "./view.css";
+import "./reviews.css";
+import { Search, RotateCcw, Star, ChartColumn } from "lucide-react";
 import Users from "./Users";
 import Sidebar, { pages } from "../Sidebar";
 
@@ -89,7 +91,7 @@ function Datasets({
         <div>
           <h2>Nhập dữ liệu Colline</h2>
           <p>
-            Chọn thư mục chứa 7 CSV gốc. Để xem Top 3, thêm recommendation_details.csv và dashboard_evidence.csv. Để so sánh Direct và Balanced, nhập đủ 10 CSV gồm model_comparison.csv. Sau khi lưu, bản mới nhất sẽ được dùng khi
+            Chọn thư mục chứa 7 CSV gốc. Để xem chi tiết, thêm recommendation_details.csv và dashboard_evidence.csv. Để so sánh Direct và Balanced, nhập đủ 10 CSV gồm model_comparison.csv. Sau khi lưu, bản mới nhất sẽ được dùng khi
             mở lại Dashboard.
           </p>
         </div>
@@ -117,7 +119,7 @@ function Datasets({
                     d.r.length +
                     " đánh giá và " +
                     d.a.length +
-                    " lượt đề cập vào PostgreSQL? " + (d.issues.length ? "Có " + d.issues.length + " vấn đề chi tiết." + (d.balanced.length ? " Có so sánh Direct và Balanced." : " Chỉ có Direct.") : "Bản này không có Top 3 chi tiết."),
+                    " lượt đề cập vào PostgreSQL? " + (d.issues.length ? "Có " + d.issues.length + " vấn đề chi tiết." + (d.balanced.length ? " Có so sánh Direct và Balanced." : " Chỉ có Direct.") : "Bản này không có dữ liệu chi tiết."),
                 )
               )
                 return;
@@ -412,7 +414,7 @@ function Report({
             <article>
               <section>
                 <h2>Cảm xúc theo khía cạnh</h2>
-                <p>Số lượt đề cập theo nhóm{issues?.length ? " · Chọn nhóm để xem Top 3 vấn đề" : ""}</p>
+                <p>Số lượt đề cập theo nhóm{issues?.length ? " · Chọn nhóm để xem biểu đồ chi tiết" : ""}</p>
                 {direct.map((g) => {
                   const rows = a.filter((x) => x.aspect === g.aspect);
                   return (
@@ -505,7 +507,7 @@ function Report({
                   {pct(x.boot.top1_frequency)}　·　Top 3　
                   {pct(x.boot.top_k_frequency)}
                   <p>{x.recommendation}</p>
-                  {issues?.length > 0 && <button onClick={()=>drill(x.aspect)}>Top 3 vấn đề · {x.aspect} →</button>}{" "}
+                  {issues?.length > 0 && <button onClick={()=>drill(x.aspect)}>Biểu đồ chi tiết · {x.aspect} →</button>}{" "}
                   <button onClick={() => explore(x.aspect, "", "Tiêu cực")}>
                     Xem đánh giá tiêu cực →
                   </button>
@@ -614,74 +616,51 @@ function Report({
         {p === 1 && (
           <>
             {" "}
-            <div className="coPanel" id="reviews">
-              <h2>Đánh giá · {filtered.length}</h2>
-              <p>
-                Hiển thị toàn văn. Nhãn dự đoán áp dụng cho từng khía cạnh,
-                không xác định vị trí câu trích.
-              </p>
-              <input
-                aria-label="Tìm đánh giá"
-                placeholder="Nội dung hoặc mã đánh giá"
-                value={query}
-                onChange={(ev) => Q(ev.target.value)}
-              />
-              <button onClick={() => explore()}>Đặt lại</button>
-              <select
-                aria-label="Nền tảng"
-                value={source}
-                onChange={(ev) => S(ev.target.value)}
-              >
-                <option value="">Mọi nền tảng</option>
-                {sources.map((s) => (
-                  <option key={s} value={s}>
-                    {platforms[s] || s}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Khía cạnh"
-                value={aspect}
-                onChange={(ev) => A(ev.target.value)}
-              >
-                <option value="">Mọi khía cạnh</option>
-                {direct.map((g) => (
-                  <option key={g.aspect}>{g.aspect}</option>
-                ))}
-              </select>
-              <select
-                aria-label="Cảm xúc"
-                value={label}
-                onChange={(ev) => L(ev.target.value)}
-              >
-                <option value="">Mọi cảm xúc</option>
-                {labels.map((l) => (
-                  <option key={l}>{l}</option>
-                ))}
-              </select>
-              {filtered.slice(0, limit).map((x) => (
-                <div className="coRow" key={x.review_id}>
-                  <b>
-                    {platforms[x.platform] || x.platform} ·{" "}
-                    {fmt(x.normalized_rating)}
-                    /5
-                  </b>
-                  　{x.review_date || "Thiếu ngày"} · {x.review_id}
-                  <p>{x.original_text}</p>
-                  {mentions.get(x.review_id)?.map((m) => (
-                    <span
-                      key={m.aspect}
-                      className={m.sentiment === labels[1] ? "neg" : ""}
-                    >
+            <section id="reviews" className="rvBox">
+              <div className="rvHeading">
+                <h2>Đánh giá của khách</h2>
+                {aspect && issues?.length>0 && <button onClick={()=>showGroup(aspect)}><ChartColumn size={17}/> Biểu đồ {aspect}</button>}
+              </div>
+              <div className="rvFilters">
+                <label>Tìm kiếm<span><Search size={17}/><input type="search" placeholder="Nội dung hoặc mã đánh giá" value={query}
+                  onChange={ev=>{Q(ev.target.value);N(10)}}/></span></label>
+                <label>Nền tảng<select value={source} onChange={ev=>{S(ev.target.value);N(10)}}>
+                  <option value="">Mọi nền tảng</option>
+                  {sources.map(s=><option key={s} value={s}>{platforms[s]||s}</option>)}
+                </select></label>
+                <label>Khía cạnh<select value={aspect} onChange={ev=>{A(ev.target.value);N(10)}}>
+                  <option value="">Mọi khía cạnh</option>
+                  {direct.map(g=><option key={g.aspect}>{g.aspect}</option>)}
+                </select></label>
+                <label>Cảm xúc<select value={label} onChange={ev=>{L(ev.target.value);N(10)}}>
+                  <option value="">Mọi cảm xúc</option>
+                  {labels.map(l=><option key={l}>{l}</option>)}
+                </select></label>
+                <button onClick={()=>explore()}><RotateCcw size={15}/> Đặt lại</button>
+              </div>
+              <div className="rvSummary"><strong role="status">{filtered.length} / {r.length} đánh giá</strong>
+                <span>Mô hình dự đoán cảm xúc theo từng khía cạnh. Điểm /5 do khách chấm cho toàn bộ trải nghiệm.</span>
+              </div>
+              <div className="rvLine rvTitles"><span>Nguồn và điểm</span><span>Nội dung đánh giá</span><span>Cảm xúc theo khía cạnh</span></div>
+              {!filtered.length && <p className="rvEmpty">Không tìm thấy đánh giá phù hợp. Thử từ khóa khác hoặc đặt lại bộ lọc.</p>}
+              {filtered.slice(0,limit).map(x=>{
+                const tags=mentions.get(x.review_id) || [];
+                const match=(m:typeof tags[number])=>(!aspect||aspect===m.aspect)&&(!label||label===m.sentiment);
+                return <article className="rvLine" key={x.review_id}>
+                  <div className="rvSource">
+                    <strong>{platforms[x.platform]||x.platform}</strong>
+                    <b><Star size={14} fill="currentColor"/>{fmt(x.normalized_rating)}/5</b>
+                    <small>{x.review_date||"Chưa có ngày"}</small>
+                  </div>
+                  <div className="rvCopy"><small>{x.review_id}</small><p>{x.original_text}</p></div>
+                  <div className="rvTags">{tags.length?[...tags].sort((a,b)=>Number(match(b))-Number(match(a))).map(m=>
+                    <span key={m.aspect} data-tone={match(m)?labels.indexOf(m.sentiment):-1}>
                       {m.aspect} · {m.sentiment}
-                    </span>
-                  )) || "Chưa có ABSA"}
-                </div>
-              ))}
-              {filtered.length > limit && (
-                <button onClick={() => N(limit + 10)}>Xem thêm</button>
-              )}
-            </div>
+                    </span>):"Chưa có nhãn"}</div>
+                </article>
+              })}
+              {filtered.length>limit && <button className="rvMore" onClick={()=>N(limit+10)}>Xem thêm {Math.min(10,filtered.length-limit)} đánh giá</button>}
+            </section>
           </>
         )}
         {admin && p === 6 && (

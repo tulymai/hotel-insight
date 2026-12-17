@@ -62,7 +62,7 @@ export default function Scenarios({rows,mode,setMode,drill}:{
         <span className="mcShift" data-dir={Math.sign(delta)}>{delta===0?"Giữ hạng":delta>0?"↑ Tăng "+delta:"↓ Giảm "+Math.abs(delta)}</span>
       </button>;
     })}
-    <p className="mcHint">Chọn nhóm để xem Top 3 vấn đề. Kịch bản chỉ đổi cách xếp hạng nhóm, giữ nguyên đánh giá và minh chứng. Thang điểm có thể khác nhau giữa các công thức.</p>
+    <p className="mcHint">Chọn nhóm để xem biểu đồ chi tiết. Kịch bản chỉ đổi cách xếp hạng nhóm, giữ nguyên đánh giá và minh chứng. Thang điểm có thể khác nhau giữa các công thức.</p>
     <details><summary>Giải thích công thức</summary>
       <p>C là tỷ lệ đánh giá đề cập đến nhóm. N là tỷ lệ đánh giá có ý kiến tiêu cực về nhóm, tính trên toàn bộ đánh giá. P là hiệu suất cảm xúc từ 0 đến 1. L là mức phạt, bằng max(0, −Penalty). RIOS = |Reward| + |Penalty|.</p>
       <p>Các chỉ số dùng trọng số của {mode}. S1 là mốc so sánh của cùng phương pháp. Kết quả mô tả độ nhạy của thứ hạng, không dự báo hiệu quả tài chính.</p>
