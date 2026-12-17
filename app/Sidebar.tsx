@@ -11,6 +11,7 @@ import {
   FlaskConical,
   Database,
   UsersRound,
+  GitBranch,
 } from "lucide-react";
 export const pages = [
   "Tổng quan",
@@ -22,6 +23,7 @@ export const pages = [
   "Thực nghiệm",
   "Quản lý dữ liệu",
   "Quản lý tài khoản",
+  "Phân tích kịch bản",
 ];
 const icons = [
   LayoutGrid,
@@ -33,6 +35,7 @@ const icons = [
   FlaskConical,
   Database,
   UsersRound,
+  GitBranch,
 ];
 export default function Sidebar({
   p,
@@ -58,9 +61,10 @@ export default function Sidebar({
       >
         <PanelLeft size={18} />
       </button>
-      {icons.map((Icon, i) =>
-        (i === 8 && account?.role !== "admin") ||
-        (account?.role === "manager" && i >= 6) ? null : (
+      {[0,1,2,3,4,5,9,6,7,8].map(i => {
+        const Icon = icons[i];
+        return (i === 8 && account?.role !== "admin") ||
+        (account?.role === "manager" && i >= 6 && i !== 9) ? null : (
           <Fragment key={i}>
             {(i === 1 || i === 5 || i === 7) && (
               <label>
@@ -83,8 +87,8 @@ export default function Sidebar({
               <span>{pages[i]}</span>
             </button>
           </Fragment>
-        ),
-      )}
+        );
+      })}
       {accountButton || (
         <footer>
           <b>{account ? account.email.slice(0, 2).toUpperCase() : "MA"}</b>

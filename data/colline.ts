@@ -9,12 +9,15 @@ export const names = [
   "experiment_results",
 ];
 export const detailNames = ["recommendation_details", "dashboard_evidence"];
+export const optionalNames = [...detailNames, "model_comparison"];
 export const labels = ["Tích cực", "Tiêu cực", "Trung tính", "Trái chiều"];
 type RowWithEvidence = { [key: string]: any; evidence: Row[] };
 type Row = Record<string, string>;
 export function loadColline(files: Record<string, string>) {
   const extended = detailNames.some(n => files[n + ".csv"] !== undefined);
-  const tables = (extended ? [...names, ...detailNames] : names).map((name) => {
+  const compare = files["model_comparison.csv"] !== undefined;
+  if (compare && !extended) throw Error("Cần thêm 2 CSV Top 3 khi nhập model_comparison.csv");
+  const tables = (compare ? [...names, ...optionalNames] : extended ? [...names, ...detailNames] : names).map((name) => {
     const csv = files[name + ".csv"];
     if (!csv) throw Error("Thiếu " + name + ".csv");
     const result = parse<Row>(csv, { header: true, skipEmptyLines: "greedy" });
@@ -139,5 +142,40 @@ export function loadColline(files: Record<string, string>) {
     }
     check(issues.reduce((n,x) => n+x.evidence.length,0) === examples.length, "dashboard_evidence.csv");
   }
-  return { hotel: h[0], r, a, groups, e, mentions, issues };
+  const comparison = tables[9] || [];
+  const balanced: typeof groups = [];
+  if (compare) {
+    const valid = (condition: unknown) => check(condition, "model_comparison.csv · cần 5 nhóm khớp với Direct và 5 nhóm Balanced");
+    valid(comparison.length === 10);
+    for (const model of ["Direct", "Balanced"]) {
+      const rows = comparison.filter(x => x.model === model).sort((a,b) => +a.rank - +b.rank);
+      valid(rows.length === 5 && unique(rows,"aspect"));
+      rows.forEach((x,j) => {
+        const ref = groups.find(g => g.aspect === x.aspect);
+        if (!ref) throw Error("Nhóm không khớp trong model_comparison.csv");
+        valid(x.hotel_id === h[0].hotel_id && x.aspect_group === x.aspect &&
+          +x.rank === j+1 && num(x.priority_score,0) && (!j || +x.priority_score <= +rows[j-1].priority_score) &&
+          num(x.performance,0,1) && num(x.IA,-1,1) && num(x.RIOS,0) && num(x.penalty) && num(x.reward) &&
+          x.category && x.quadrant && x.n_bootstrap === ref.boot.n_bootstrap &&
+          num(x.top1_frequency,0,1) && num(x.top3_frequency,+x.top1_frequency,1));
+        if (model === "Direct") {
+          valid(x.rank === ref.rank && Math.abs(+x.priority_score - +ref.priority_score)<1e-6 &&
+            +x.top1_frequency === +ref.boot.top1_frequency && +x.top3_frequency === +ref.boot.top_k_frequency);
+        } else {
+          balanced.push({ aspect:x.aspect, rank:x.rank, priority_score:x.priority_score,
+            recommendation:ref.recommendation,
+            impact:{aspect:x.aspect,model,reward:x.reward,penalty:x.penalty,IA:x.IA,RIOS:x.RIOS,
+              performance:x.performance,category:x.category,quadrant:x.quadrant},
+            boot:{model,rank:x.rank,n_bootstrap:x.n_bootstrap,top1_frequency:x.top1_frequency,top_k_frequency:x.top3_frequency,k:"3"} });
+        }
+      });
+    }
+  }
+  // Earlier uploads may have only the baseline or lack alternate scores.
+  const fields = ["priority_score","S2","S3","S4"];
+  const scenarios = comparison.length && comparison.every(x => fields.every(k => num(x[k],0)))
+    ? comparison.map(x => ({
+        model:x.model, aspect:x.aspect, scores:fields.map(k => Number(x[k])),
+      })) : [];
+  return { hotel: h[0], r, a, groups, balanced, e, mentions, issues, scenarios };
 }

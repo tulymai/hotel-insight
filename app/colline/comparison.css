@@ -1,0 +1,51 @@
+.mcPanel{margin:18px 0;background:white;padding:clamp(14px,2vw,30px);border-radius:18px;box-shadow:0 4px 14px #152c1810;color:#16382b;font-size:14px;font-variant-numeric:tabular-nums}
+.mcTop,.mcInsight{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mcPanel h2,.mcPanel h3,.mcPanel p{margin:0}
+.mcPanel h2{font:600 28px "Playfair Display",serif}
+.coDash .hiMethods{display:inline-flex;background:#eef2ec;border-radius:10px;padding:4px;gap:2px;margin:5px 0;max-width:100%}
+.coDash .hiMethods button,.coDash .coPanel .hiMethods button{border-radius:7px;background:transparent;color:#254937;padding:8px clamp(7px,1.1vw,16px);font-size:13px;font-weight:600;width:auto}
+.coDash .hiMethods button[aria-pressed=true],.coDash .coPanel .hiMethods button[aria-pressed=true]{background:#154631;color:white}
+.coDash .dark .hiMethods{margin:10px 0;background:#ffffff1c}
+.coDash .dark .hiMethods button{color:white}
+.coDash .dark .hiMethods button[aria-pressed=true]{background:#f5dfac;color:#153829}
+.mcInsight{background:linear-gradient(110deg,#113526,#205941);color:white;border-radius:14px;margin:17px 0 12px;padding:21px 24px}
+.mcInsight small{color:#f5d89b;font-weight:600;letter-spacing:1.3px}
+.mcInsight h3{font:600 23px/1.45 "Playfair Display",serif;margin:4px 0}
+.mcInsight p{color:#ecf3ec}
+.mcLegend{font-size:13px;line-height:2}
+.mcLegend b{display:inline-block;width:75px;color:#f4d8a2}
+.mcGrid{display:grid;grid-template-columns:1.1fr 1.4fr 1.4fr .6fr .73fr;gap:2.8%;padding:15px 12px;align-items:center;text-align:left}
+.mcLabels{color:#52685c;font-weight:600;font-size:13px}
+.mcPanel .mcPair{width:100%;border-top:1px solid #e6ebe6;background:white;color:inherit;border-radius:0}
+.mcPanel .mcPair:hover,.mcPanel .mcPair:focus-visible{background:#f4f8f3;text-decoration:none;filter:none}
+.mcPair strong span{color:#638672}
+.mcMetric>span:first-child{display:flex;justify-content:space-between;align-items:center}
+.mcMetric i{font-style:normal;color:#65776c;font-size:13px}
+.mcPair small{display:none}
+.mcTrack,.mcTrack span{height:7px;border-radius:7px;display:block}
+.mcTrack{margin-top:6px;background:#edf0ea}
+.mcTrack span{background:#1d795e}
+.mcMetric:nth-child(3) .mcTrack span{background:#cb9439}
+.mcShift{justify-self:start;background:#f1f3ee;color:#526658;border-radius:20px;font-size:12px;padding:4px 10px;font-weight:600}
+.mcShift[data-dir="1"]{background:#daf3e6;color:#125339}
+.mcShift[data-dir="-1"]{background:#fbe9df;color:#9b4628}
+.mcPanel .mcHint{color:#586d61;font-size:13px;line-height:1.7;margin:15px 0 0}
+.mcSingle{padding:19px 0 8px;margin-top:14px;border-top:1px solid #e3e8de}
+.mcSingle h3,.mcSingle>b,.mcSingle>span{display:inline-block;margin-right:22px}
+.mcSingle>span{color:#52685c;font-size:13px}
+.mcSingle p{margin:8px 0}
+.mcSingle button{margin:4px 8px 0 0;background:#edf4ec;font-weight:600;color:#195038}
+@media(max-width:1050px){
+ .mcLabels{display:none}
+ .mcPair small{display:inline;font-size:12px}
+ .mcPanel .mcPair{grid-template-columns:1fr 1fr;gap:11px 18px;padding:16px 0}
+ .mcPair strong{grid-column:1/-1}
+ .mcShift{justify-self:end}
+ .mcPanel .mcInsight{padding:16px}
+ .mcLegend{line-height:1.6}
+ .mcLegend div+div{margin-top:6px}
+ .mcMetric>span:first-child{flex-wrap:wrap;gap:4px}
+ .mcMetric i{font-size:12px}
+ .mcPanel .mcTop{gap:6px}
+}
+.coDash .dark .hiMethods button{transition:none;padding:8px 14px}.coDash .dark .hiMethods button[aria-pressed=true]{color:#102e23;background:#f6dfac}

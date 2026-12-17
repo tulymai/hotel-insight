@@ -1,0 +1,40 @@
+.scPanel .scLead{color:#50685e;margin:6px 0 17px;font-size:13px}
+.scOptions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.scOptions button{display:flex;align-items:center;gap:9px;text-align:left;background:#fafbf8;border:1px solid #dce4dc;color:#1e4735;font-weight:600;padding:12px}
+.scOptions button b{background:#e7efe8;padding:5px 8px;border-radius:7px;font-size:12px}
+.scOptions button[aria-pressed=true]{color:#154737;background:#edf6ee;border-color:#19674a;box-shadow:inset 0 0 0 1px #19674a}
+.scOptions button[aria-pressed=true] b{background:#174931;color:#ffe4a7}
+.scPanel button:hover{filter:none;text-decoration:none;background:#eef5ef}
+.scSummary{display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(105deg,#103225,#225d45);border-radius:14px;margin:18px 0 8px;padding:22px 24px;color:#fff;gap:22px;align-items:center}
+.scSummary>div+div{border-left:1px solid #ffffff40;padding-left:24px}
+.scSummary small,.scSummary b{font-weight:600;color:#f8db9b}
+.scSummary small{text-transform:uppercase;letter-spacing:1px}
+.scSummary h3{font:600 24px/1.4 "Playfair Display",serif;margin:4px 0}
+.scSummary p{margin-top:4px;font-size:13px}
+.scGrid{display:grid;grid-template-columns:1.4fr 2.4fr .6fr .65fr;align-items:center;gap:4%;padding:14px 10px}
+.scHeader{font-size:13px;font-weight:600;color:#546d60}
+.scPanel .scRow{background:white;color:inherit;text-align:left;width:100%;border-radius:0;border-top:1px solid #e3e9e3}
+.scRow strong,.scValue{display:flex;align-items:center;gap:9px}
+.scRow strong i{font-style:normal;min-width:32px;color:#557266}
+.scRow svg{color:#537d65;flex:none}
+.scValue>span,.scValue i{display:block;height:9px;border-radius:6px}
+.scValue>span{flex:1;background:#eff1ed}
+.scValue i{background:#21745a}
+.scHeader+.scRow .scValue i{background:#ce963b}
+.scValue b{min-width:65px;text-align:right}
+.scFrom small{display:none}
+.scPanel details{margin-top:12px;color:#385e4c;font-size:13px}
+.scPanel summary{cursor:pointer;font-weight:600}
+.scPanel details p{margin-top:8px}
+@media(max-width:1250px){.scOptions{grid-template-columns:1fr 1fr}}
+@media(max-width:780px){
+.scOptions{gap:6px}.scOptions button{font-size:12px;padding:9px 6px;gap:6px}
+.scSummary{grid-template-columns:1fr;padding:16px;gap:12px}
+.scSummary h3{font-size:21px}
+.scSummary>div+div{border:0;border-top:1px solid #ffffff40;padding:12px 0 0}
+.scGrid{grid-template-columns:1fr 1fr;gap:8px;padding:12px 3px}
+.scHeader{display:none}
+.scRow strong,.scValue{grid-column:1/-1}
+.scFrom small{display:inline}
+.scRow .mcShift{justify-self:end}
+}

@@ -1,8 +1,10 @@
 "use client";
+import Scenarios from "./Scenarios";
+import Comparison from "./Comparison";
 import Issues from "./Issues";
 import Pending from "./Pending";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { labels, loadColline, names, detailNames } from "../../data/colline";
+import { labels, loadColline, names, optionalNames } from "../../data/colline";
 import "./view.css";
 import Users from "./Users";
 import Sidebar, { pages } from "../Sidebar";
@@ -87,7 +89,7 @@ function Datasets({
         <div>
           <h2>Nhập dữ liệu Colline</h2>
           <p>
-            Chọn thư mục chứa 7 CSV gốc. Để xem Top 3, thêm recommendation_details.csv và dashboard_evidence.csv. Sau khi lưu, bản mới nhất sẽ được dùng khi
+            Chọn thư mục chứa 7 CSV gốc. Để xem Top 3, thêm recommendation_details.csv và dashboard_evidence.csv. Để so sánh Direct và Balanced, nhập đủ 10 CSV gồm model_comparison.csv. Sau khi lưu, bản mới nhất sẽ được dùng khi
             mở lại Dashboard.
           </p>
         </div>
@@ -103,7 +105,7 @@ function Datasets({
             act(async () => {
               const files: Record<string, string> = {};
               for (const f of list) {
-                if (![...names, ...detailNames].some((n) => n + ".csv" === f.name)) continue;
+                if (![...names, ...optionalNames].some((n) => n + ".csv" === f.name)) continue;
                 if (files[f.name] !== undefined || f.size > 4 * 1024 * 1024)
                   throw Error("Tệp trùng hoặc quá lớn.");
                 files[f.name] = await f.text();
@@ -115,7 +117,7 @@ function Datasets({
                     d.r.length +
                     " đánh giá và " +
                     d.a.length +
-                    " lượt đề cập vào PostgreSQL? " + (d.issues.length ? "Có " + d.issues.length + " vấn đề chi tiết." : "Bản này không có Top 3 chi tiết."),
+                    " lượt đề cập vào PostgreSQL? " + (d.issues.length ? "Có " + d.issues.length + " vấn đề chi tiết." + (d.balanced.length ? " Có so sánh Direct và Balanced." : " Chỉ có Direct.") : "Bản này không có Top 3 chi tiết."),
                 )
               )
                 return;
@@ -316,7 +318,15 @@ function Report({
     N(10);
     nav(1);
   }
-  const { r, a, groups, e, mentions, issues } = d;
+  const { r, a, groups: direct, balanced = [], e, mentions, issues } = d;
+  const [mode, setMode] = useState<"Direct" | "Balanced">("Direct");
+  const groups = mode === "Balanced" && balanced.length ? balanced : direct;
+  const switcher = balanced.length > 0 && (
+    <div className="hiMethods" role="group" aria-label="Chọn cách tính">
+      {(["Direct", "Balanced"] as const).map(v =>
+        <button key={v} aria-pressed={mode===v} onClick={()=>setMode(v)}>{v}</button>)}
+    </div>
+  );
   const [focusGroup, showGroup] = useState("");
   function drill(group: string, sentiment = "") {
     if (issues?.length) showGroup(group);
@@ -403,7 +413,7 @@ function Report({
               <section>
                 <h2>Cảm xúc theo khía cạnh</h2>
                 <p>Số lượt đề cập theo nhóm{issues?.length ? " · Chọn nhóm để xem Top 3 vấn đề" : ""}</p>
-                {groups.map((g) => {
+                {direct.map((g) => {
                   const rows = a.filter((x) => x.aspect === g.aspect);
                   return (
                     <button
@@ -444,7 +454,7 @@ function Report({
               </section>
               <section className="dark">
                 <h2>Ưu tiên cải thiện</h2>
-                <p>Điểm ưu tiên · Mô hình Direct</p>
+                {switcher || <p>Điểm ưu tiên · Direct</p>}
                 {groups.slice(0, 3).map((g) => (
                   <button
                     className="coStack"
@@ -468,19 +478,21 @@ function Report({
                 ))}
                 <p>{groups[0].recommendation}</p>
                 <button className="cta" onClick={() => nav(5)}>
-                  Xem lý do và bằng chứng →
+                  {balanced.length ? "So sánh và xem bằng chứng →" : "Xem lý do và bằng chứng →"}
                 </button>
               </section>
             </article>
           </>
         )}
-        {p === 5 && (
+        {p === 9 && <Scenarios rows={d.scenarios || []} mode={mode} setMode={setMode} drill={drill} />}
+        {p === 5 && balanced.length > 0 && <Comparison direct={direct} balanced={balanced} mode={mode} setMode={setMode} drill={drill} explore={explore}/>}
+        {p === 5 && !balanced.length && (
           <>
             {" "}
             <div className="coPanel">
-              <h2>Ưu tiên cải thiện</h2>
+              <h2>Ưu tiên cải thiện</h2><p>Bản này chỉ có Direct. Để so sánh, hãy mở phiên bản có model_comparison.csv.</p>
               <p>
-                Direct · {groups[0].boot.n_bootstrap} lần lấy mẫu bootstrap. Top
+                {mode} · {groups[0].boot.n_bootstrap} lần lấy mẫu bootstrap. Top
                 1 và Top 3 là tần suất xuất hiện ở vị trí đầu và trong ba vị trí
                 đầu.
               </p>
@@ -506,7 +518,7 @@ function Report({
           <>
             {" "}
             <div className="coPanel">
-              <h2>Tác động phi đối xứng</h2>
+              <h2>Tác động phi đối xứng · {mode}</h2>{switcher}
               <table>
                 <thead>
                   <tr>
@@ -557,7 +569,7 @@ function Report({
                   </tr>
                 </thead>
                 <tbody>
-                  {groups.map((g) => {
+                  {direct.map((g) => {
                     const rows = a.filter((x) => x.aspect === g.aspect);
                     return (
                       <tr key={g.aspect}>
@@ -633,7 +645,7 @@ function Report({
                 onChange={(ev) => A(ev.target.value)}
               >
                 <option value="">Mọi khía cạnh</option>
-                {groups.map((g) => (
+                {direct.map((g) => (
                   <option key={g.aspect}>{g.aspect}</option>
                 ))}
               </select>
