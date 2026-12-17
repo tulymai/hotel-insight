@@ -1,7 +1,7 @@
 import { rootCertificates } from "node:tls";
 import postgres from "postgres";
 import { createHash } from "node:crypto";
-import { loadColline, names } from "../../../data/colline";
+import { loadColline, names, detailNames } from "../../../data/colline";
 export const runtime = "nodejs";
 const reply = (data: object, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -174,14 +174,14 @@ export async function POST(req: Request) {
     const files: Record<string, string> = {};
     let d: ReturnType<typeof loadColline>;
     try {
-      for (const name of names) {
+      for (const name of [...names, ...detailNames.filter(n => body.files?.[n + ".csv"] !== undefined)]) {
         const file = name + ".csv";
         if (typeof body.files?.[file] !== "string") throw Error();
         files[file] = body.files[file];
       }
       d = loadColline(files);
     } catch {
-      return reply({ error: "Bộ 7 CSV không hợp lệ." }, 422);
+      return reply({ error: "Kiểm tra 7 CSV gốc và cặp tệp Top 3 nếu có." }, 422);
     }
     const digest = createHash("sha256")
       .update(JSON.stringify(files))

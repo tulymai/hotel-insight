@@ -1,7 +1,8 @@
 "use client";
+import Issues from "./Issues";
 import Pending from "./Pending";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { labels, loadColline, names } from "../../data/colline";
+import { labels, loadColline, names, detailNames } from "../../data/colline";
 import "./view.css";
 import Users from "./Users";
 import Sidebar, { pages } from "../Sidebar";
@@ -86,7 +87,7 @@ function Datasets({
         <div>
           <h2>Nhập dữ liệu Colline</h2>
           <p>
-            Chọn thư mục chứa 7 CSV. Sau khi lưu, bản mới nhất sẽ được dùng khi
+            Chọn thư mục chứa 7 CSV gốc. Để xem Top 3, thêm recommendation_details.csv và dashboard_evidence.csv. Sau khi lưu, bản mới nhất sẽ được dùng khi
             mở lại Dashboard.
           </p>
         </div>
@@ -102,7 +103,7 @@ function Datasets({
             act(async () => {
               const files: Record<string, string> = {};
               for (const f of list) {
-                if (!names.some((n) => n + ".csv" === f.name)) continue;
+                if (![...names, ...detailNames].some((n) => n + ".csv" === f.name)) continue;
                 if (files[f.name] !== undefined || f.size > 4 * 1024 * 1024)
                   throw Error("Tệp trùng hoặc quá lớn.");
                 files[f.name] = await f.text();
@@ -114,7 +115,7 @@ function Datasets({
                     d.r.length +
                     " đánh giá và " +
                     d.a.length +
-                    " lượt đề cập vào PostgreSQL?",
+                    " lượt đề cập vào PostgreSQL? " + (d.issues.length ? "Có " + d.issues.length + " vấn đề chi tiết." : "Bản này không có Top 3 chi tiết."),
                 )
               )
                 return;
@@ -315,7 +316,12 @@ function Report({
     N(10);
     nav(1);
   }
-  const { r, a, groups, e, mentions } = d;
+  const { r, a, groups, e, mentions, issues } = d;
+  const [focusGroup, showGroup] = useState("");
+  function drill(group: string, sentiment = "") {
+    if (issues?.length) showGroup(group);
+    else explore(group, "", sentiment);
+  }
   const [aspect, A] = useState(""),
     [source, S] = useState(""),
     [label, L] = useState(""),
@@ -345,6 +351,8 @@ function Report({
 
   return (
     <>
+      {focusGroup && <Issues group={focusGroup} rows={issues.filter(x=>x.aspect_group===focusGroup)}
+        close={()=>showGroup("")} showAll={()=>{showGroup(""); explore(focusGroup,"","Tiêu cực")}}/>}
       <Sidebar accountButton={trigger} account={profile} p={p} nav={nav} />
       <main className="coDash">
         <header>
@@ -394,14 +402,14 @@ function Report({
             <article>
               <section>
                 <h2>Cảm xúc theo khía cạnh</h2>
-                <p>Số lượt đề cập theo nhóm</p>
+                <p>Số lượt đề cập theo nhóm{issues?.length ? " · Chọn nhóm để xem Top 3 vấn đề" : ""}</p>
                 {groups.map((g) => {
                   const rows = a.filter((x) => x.aspect === g.aspect);
                   return (
                     <button
                       className="coStack"
                       key={g.aspect}
-                      onClick={() => explore(g.aspect)}
+                      onClick={() => drill(g.aspect)}
                     >
                       {g.aspect}
                       <b>{rows.length}</b>
@@ -441,7 +449,7 @@ function Report({
                   <button
                     className="coStack"
                     key={g.aspect}
-                    onClick={() => explore(g.aspect, "", "Tiêu cực")}
+                    onClick={() => drill(g.aspect, "Tiêu cực")}
                   >
                     0{g.rank}　{g.aspect}
                     <b>{fmt(g.priority_score)}</b>
@@ -485,6 +493,7 @@ function Report({
                   {pct(x.boot.top1_frequency)}　·　Top 3　
                   {pct(x.boot.top_k_frequency)}
                   <p>{x.recommendation}</p>
+                  {issues?.length > 0 && <button onClick={()=>drill(x.aspect)}>Top 3 vấn đề · {x.aspect} →</button>}{" "}
                   <button onClick={() => explore(x.aspect, "", "Tiêu cực")}>
                     Xem đánh giá tiêu cực →
                   </button>
@@ -552,7 +561,7 @@ function Report({
                     const rows = a.filter((x) => x.aspect === g.aspect);
                     return (
                       <tr key={g.aspect}>
-                        <td>{g.aspect}</td>
+                        <td>{issues?.length ? <button onClick={()=>drill(g.aspect)}>{g.aspect} ↗</button> : g.aspect}</td>
                         {labels.map((l) => (
                           <td key={l}>
                             {rows.filter((x) => x.sentiment === l).length}

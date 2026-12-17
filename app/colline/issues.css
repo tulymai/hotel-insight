@@ -1,0 +1,18 @@
+dialog.hiIssues{position:fixed;inset:0;margin:auto;width:min(670px,94vw);max-height:90dvh;padding:0;border:none;border-radius:20px;color:#163c30;overscroll-behavior:contain;background:white;font:15px/1.55 "Be Vietnam Pro",sans-serif;overflow-wrap:anywhere}
+.hiIssues::backdrop{background:#031e18a6;backdrop-filter:blur(5px)}
+.hiIssues .hiHead{background:linear-gradient(115deg,#102e23,#21614b);color:#ffe4ad;padding:20px 5%}
+.hiIssues h2{font:600 32px "Playfair Display",serif;color:white;margin:5px 0}
+.hiIssues button{font:inherit;cursor:pointer;border:0;color:inherit}
+.hiIssues .hiHead button{float:right;background:#ffffff21;border-radius:50%;width:38px;height:38px;font-size:22px}
+.hiIssues .hiBody{padding:1px 5% 24px}
+.hiIssues h3{margin:18px 0 8px;font-size:18px}
+.hiIssues p{margin:6px 0 14px}
+.hiIssues .hiChoice{width:100%;display:grid;grid-template-columns:auto 1fr auto;text-align:left;gap:5px 14px;background:#f6f6f1;border:1px solid #e4e5db;margin:7px 0;padding:12px;border-radius:10px;align-items:center}
+.hiChoice span:last-child{font-size:13px}
+.hiIssues .hiChoice:hover{border-color:#237558;opacity:1;filter:none}
+.hiIssues .hiChoice[aria-pressed=true]{background:#164d39;color:#ffe5ab}
+.hiIssues blockquote{border-left:3px solid #dbb86e;padding:3px 12px;margin:14px 0}
+.hiIssues blockquote small{color:#57766a}
+.hiIssues .hiAction{background:#edf5ee;border-radius:12px;padding:16px}
+.hiIssues .hiAll{background:none;text-decoration:underline;margin-top:14px;text-align:left}
+@media(max-width:600px){.hiIssues .hiChoice{grid-template-columns:auto 1fr}.hiChoice span:last-child{grid-column:2}.hiIssues .hiHead small{font-size:10px}}

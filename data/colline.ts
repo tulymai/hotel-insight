@@ -8,10 +8,13 @@ export const names = [
   "stability_results",
   "experiment_results",
 ];
+export const detailNames = ["recommendation_details", "dashboard_evidence"];
 export const labels = ["Tích cực", "Tiêu cực", "Trung tính", "Trái chiều"];
+type RowWithEvidence = { [key: string]: any; evidence: Row[] };
 type Row = Record<string, string>;
 export function loadColline(files: Record<string, string>) {
-  const tables = names.map((name) => {
+  const extended = detailNames.some(n => files[n + ".csv"] !== undefined);
+  const tables = (extended ? [...names, ...detailNames] : names).map((name) => {
     const csv = files[name + ".csv"];
     if (!csv) throw Error("Thiếu " + name + ".csv");
     const result = parse<Row>(csv, { header: true, skipEmptyLines: "greedy" });
@@ -113,5 +116,28 @@ export function loadColline(files: Record<string, string>) {
   const mentions = new Map<string, Row[]>();
   for (const x of a)
     mentions.set(x.review_id, [...(mentions.get(x.review_id) || []), x]);
-  return { hotel: h[0], r, a, groups, e, mentions };
+  const details = tables[7] || [];
+  const examples = tables[8] || [];
+  const issues = details.map((x): RowWithEvidence => {
+    const evidence = examples.filter(y => y.aspect_group === x.aspect_group && y.aspect === x.aspect);
+    check(x.hotel_id === "DL001" && x.aspect?.trim() && x.action?.trim() && x.department?.trim() && x.kpi?.trim()
+      && /^[123]$/.test(x.issue_rank) && groups.some(g => g.aspect === x.aspect_group)
+      && /^[1-9]\d*$/.test(x.total_reviews) && /^[1-9]\d*$/.test(x.negative_count)
+      && +x.negative_count <= +x.total_reviews && +x.total_reviews <= r.length
+      && Math.abs(+x.negative_rate - +x.negative_count / +x.total_reviews) < 0.0001,
+      "recommendation_details.csv");
+    check(evidence.length === +x.example_count && evidence.length <= 3 && unique(evidence, "review_id") &&
+      evidence.every(y => y.hotel_id === x.hotel_id && y.issue_rank === x.issue_rank &&
+        y.evidence_text?.trim() && y.sentiment === "Tiêu cực" &&
+        r.some(z => z.review_id === y.review_id && z.platform === y.platform)), "dashboard_evidence.csv");
+    return { ...x, evidence };
+  }).sort((x,y) => +x["issue_rank"] - +y["issue_rank"]);
+  if (extended) {
+    for (const g of groups) {
+      const list = details.filter(x => x.aspect_group === g.aspect);
+      check(list.length === 3 && unique(list,"issue_rank") && unique(list,"aspect"), "Top 3 · " + g.aspect);
+    }
+    check(issues.reduce((n,x) => n+x.evidence.length,0) === examples.length, "dashboard_evidence.csv");
+  }
+  return { hotel: h[0], r, a, groups, e, mentions, issues };
 }
