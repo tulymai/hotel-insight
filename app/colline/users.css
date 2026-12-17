@@ -1,0 +1,249 @@
+.members {
+  margin: 20px 0;
+  color: #163b2f;
+}
+.members button,
+.mFind,
+.mBottom,
+.mTools,
+.mPerson {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.members button {
+  background: #eef4ef;
+  padding: 10px 15px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.members button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.members .mApprove {
+  background: #124735;
+  color: white;
+}
+.mStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.members .mStats button {
+  background: white;
+  text-align: left;
+  gap: 15px;
+  border: 1px solid #e9e6de;
+  padding: 20px;
+  border-radius: 16px;
+  font-weight: 400;
+  box-shadow: 0 3px 8px #112a1810;
+}
+.members .mStats button[aria-pressed="true"] {
+  background: #113e2c;
+  color: white;
+  border-color: #113e2c;
+}
+.mStats strong {
+  display: block;
+  font-size: 29px;
+}
+.mStats i,
+.mPerson i {
+  display: grid;
+  place-items: center;
+  background: #e6f3eb;
+  color: #256044;
+  border-radius: 50%;
+  width: 43px;
+  height: 43px;
+  flex: none;
+  font-style: normal;
+  font-weight: 600;
+}
+.mStats .all i,
+.pending i,
+.mBadge.pending {
+  background: #fcf0d5;
+  color: #805617;
+}
+.admin i,
+.mBadge.admin {
+  background: #e7ecfa;
+  color: #39558a;
+}
+.mTools {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.mTools > div:first-child {
+  margin-right: auto;
+}
+.members h2 {
+  font:
+    600 25px "Playfair Display",
+    serif;
+  margin: 0 0 5px;
+}
+.members small {
+  display: block;
+  color: #596961;
+  font-size: 13px;
+}
+.mFind {
+  padding: 0 12px;
+  border: 1px solid #deded4;
+  border-radius: 10px;
+  max-width: 100%;
+}
+.mFind input {
+  background: white;
+  padding: 9px 0;
+  cursor: text;
+  min-width: 0;
+}
+.members th {
+  background: #f6f7f3;
+  color: #54675d;
+  font-size: 13px;
+}
+.mBadge {
+  display: inline-block;
+  background: #e6f3eb;
+  color: #16573b;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 20px;
+}
+.mPerson {
+  overflow-wrap: anywhere;
+}
+.members td:last-child {
+  width: 135px;
+}
+.mBottom {
+  justify-content: flex-end;
+  padding-top: 18px;
+  font-size: 13px;
+}
+.mBottom button {
+  padding: 7px;
+}
+.members dialog {
+  border: 0;
+  border-radius: 18px;
+  padding: 28px;
+  color: #183b2f;
+  width: min(450px, 92vw);
+  overflow-wrap: anywhere;
+}
+.members dialog::backdrop {
+  background: #071d18a8;
+  backdrop-filter: blur(3px);
+}
+.members .mClose {
+  float: right;
+  padding: 6px;
+}
+.members dialog select,
+.members dialog .mApprove {
+  width: 100%;
+  justify-content: center;
+  margin: 0;
+}
+.members [role="status"],
+.members [role="alert"] {
+  padding: 10px;
+  background: #eff7ef;
+  border-radius: 9px;
+}
+.members [role="alert"] {
+  color: #9a3723;
+  background: #fff0e8;
+}
+@media (max-width: 1260px) {
+  .mStats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 960px), (min-width: 1151px) and (max-width: 1240px) {
+  .members thead {
+    display: none;
+  }
+  .members table,
+  .members tbody,
+  .members td {
+    display: block;
+    width: 100%;
+  }
+  .members tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid #e8e5dc;
+  }
+  .members td {
+    padding: 5px 0;
+    border: 0;
+  }
+  .members td:first-child,
+  .members td[data-label] {
+    grid-column: 1/-1;
+  }
+  .members td[data-label]:before {
+    content: attr(data-label);
+    float: left;
+    color: #657469;
+  }
+  .members td[data-label] {
+    text-align: right;
+    font-size: 13px;
+  }
+  .members td:last-child {
+    grid-column: 2;
+    grid-row: 2;
+    width: auto;
+  }
+  .members .mStats button {
+    padding: 13px;
+    gap: 8px;
+  }
+  .mStats {
+    gap: 9px;
+  }
+}
+@media (max-width: 580px) {
+  .mStats i {
+    display: none;
+  }
+  .mStats strong {
+    font-size: 22px;
+  }
+  .members section {
+    padding: 16px;
+  }
+  .members .mStats button {
+    font-size: 12px;
+    padding: 11px;
+  }
+  .members .mTools {
+    gap: 8px;
+  }
+  .members .mTools > div:first-child {
+    width: 100%;
+  }
+  .mFind {
+    flex: 1;
+    min-width: 120px;
+  }
+  .mFind input {
+    width: 100%;
+  }
+  .members h2 {
+    font-size: 21px;
+  }
+}

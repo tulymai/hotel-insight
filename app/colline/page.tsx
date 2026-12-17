@@ -1,7 +1,9 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import Pending from "./Pending";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { labels, loadColline, names } from "../../data/colline";
 import "./view.css";
+import Users from "./Users";
 import Sidebar, { pages } from "../Sidebar";
 
 const fmt = (v: string | number, n = 3) =>
@@ -14,175 +16,291 @@ const platforms: Record<string, string> = {
   booking: "Booking.com",
   agoda: "Agoda",
 };
-type Files = Record<string, string>;
-function Storage({
-  files,
-  open,
+import { auth, call } from "../auth";
+import { AccountButton, AccountDialog } from "./Account";
+export type Profile = {
+  name: string;
+  avatar: string;
+  emailLogin: boolean;
+  email: string;
+  id: string;
+  role: "admin" | "manager";
+};
+async function logout() {
+  try {
+    await auth().signOut({ scope: "local" });
+  } finally {
+    location.replace("/login");
+  }
+}
+import "./history.css";
+function Datasets({
+  load,
+  current,
 }: {
-  files?: Files;
-  open?: (files: Files, id: string) => void;
+  current?: string;
+  load: (v?: string) => void;
 }) {
-  const [msg, M] = useState(""),
+  const [versions, V] = useState<
+      Array<{
+        id: string;
+        created_at: string;
+        review_count: number;
+        mention_count: number;
+        uploader: string | null;
+      }>
+    >([]),
+    [query, search] = useState(""),
+    [page, move] = useState(0),
+    [msg, M] = useState(""),
     [busy, B] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  if (process.env.NODE_ENV !== "development") return null;
-  async function submit() {
-    if (busy || !input.current?.reportValidity()) return;
-    const key = input.current.value.trim();
-    input.current.value = "";
+  async function refresh() {
+    const v = await call("versions");
+    V(v.versions);
+    move(0);
+  }
+  useEffect(() => {
+    act(async () => {});
+  }, []);
+  async function act(task: () => Promise<void>) {
     B(true);
     M("");
     try {
-      const res = await fetch("/api/colline", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + key,
-        },
-        body: JSON.stringify({ action: files ? "save" : "load", files }),
-      });
-      const result = await res.json();
-      if (!res.ok) {
-        M(result.error || "Yêu cầu thất bại.");
-        return;
-      }
-
-      if (open) open(result.files, result.id);
-      else
-        M(
-          "Đã lưu phiên bản #" +
-            result.id +
-            ". Dữ liệu vẫn còn trong PostgreSQL sau khi đóng trang.",
-        );
-    } catch {
-      M("Không thể kết nối hoặc dữ liệu không hợp lệ.");
+      await task();
+      await refresh();
+    } catch (e) {
+      M(e.message);
     } finally {
       B(false);
     }
   }
+  const rows = versions.filter((v) =>
+    ("#" + v.id + " " + (v.uploader || ""))
+      .toLowerCase()
+      .includes(query.toLowerCase().trim()),
+  );
+  const pages = Math.max(1, Math.ceil(rows.length / 6));
   return (
-    <div className="coDB">
-      <h3>PostgreSQL · Chỉ dùng tại máy phát triển</h3>
-      <p>
-        {files
-          ? "Lưu cả 7 CSV, bao gồm nội dung đánh giá, vào cơ sở dữ liệu đã cấu hình."
-          : "Mở phiên bản được thêm gần nhất bằng mã HOTEL_LOCAL_KEY."}
-      </p>
-      <input
-        type="password"
-        ref={input}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            void submit();
-          }
-        }}
-        placeholder="Mã truy cập cục bộ"
-        aria-label="Mã truy cập cục bộ"
-        autoComplete="off"
-        required
-        minLength={32}
-      />
-      <button type="button" onClick={submit} disabled={busy}>
-        {busy ? "Đang xử lý…" : files ? "Lưu 7 CSV" : "Mở bản mới nhất"}
-      </button>
-      <p role="status">{msg}</p>
+    <div className="coPanel hiHistory">
+      <div className="hiImport">
+        <div>
+          <h2>Nhập dữ liệu Colline</h2>
+          <p>
+            Chọn thư mục chứa 7 CSV. Sau khi lưu, bản mới nhất sẽ được dùng khi
+            mở lại Dashboard.
+          </p>
+        </div>
+        <input
+          aria-label="Chọn thư mục"
+          type="file"
+          multiple
+          {...{ webkitdirectory: "" }}
+          disabled={busy}
+          onChange={(ev) => {
+            const list = Array.from(ev.target.files || []);
+            ev.target.value = "";
+            act(async () => {
+              const files: Record<string, string> = {};
+              for (const f of list) {
+                if (!names.some((n) => n + ".csv" === f.name)) continue;
+                if (files[f.name] !== undefined || f.size > 4 * 1024 * 1024)
+                  throw Error("Tệp trùng hoặc quá lớn.");
+                files[f.name] = await f.text();
+              }
+              const d = loadColline(files);
+              if (
+                !confirm(
+                  "Lưu " +
+                    d.r.length +
+                    " đánh giá và " +
+                    d.a.length +
+                    " lượt đề cập vào PostgreSQL?",
+                )
+              )
+                return;
+              const res = await call("save", { files });
+              M(
+                (res.duplicate ? "Dữ liệu đã có ở bản #" : "Đã lưu bản #") +
+                  res.id +
+                  ". Chọn Mở để xem phiên bản này.",
+              );
+            });
+          }}
+        />
+      </div>
+      <p role="status">{busy ? "Đang xử lý…" : msg}</p>
+      <div className="hiTools">
+        <h2>Lịch sử phiên bản ({versions.length})</h2>
+        <input
+          type="search"
+          aria-label="Tìm phiên bản"
+          placeholder="Tìm theo mã hoặc email"
+          value={query}
+          onChange={(e) => {
+            search(e.target.value);
+            move(0);
+          }}
+        />
+        <button disabled={busy} onClick={() => act(async () => {})}>
+          Làm mới
+        </button>
+      </div>
+      <p>Mở bản cũ chỉ thay đổi dữ liệu bạn đang xem trong tab này.</p>
+      {rows.slice(page * 6, page * 6 + 6).map((v) => {
+        const active = String(current) === String(v.id);
+        return (
+          <div key={v.id} className="hiRevision" data-active={active}>
+            <div>
+              <strong>Bản #{v.id}</strong>{" "}
+              {v.id === versions[0].id && <small>Mới nhất</small>}
+              <div>
+                {new Date(v.created_at).toLocaleString("vi-VN", {
+                  timeZone: "Asia/Ho_Chi_Minh",
+                })}{" "}
+                (VN)
+              </div>
+            </div>
+            <div>
+              Người nhập<b>{v.uploader || "Chưa có thông tin"}</b>
+            </div>
+            <div>
+              Đánh giá<b>{fmt(v.review_count)}</b>
+            </div>
+            <div>
+              Lượt đề cập<b>{fmt(v.mention_count)}</b>
+            </div>
+            <button disabled={busy || active} onClick={() => load(v.id)}>
+              {active ? "Đang xem" : "Mở bản #" + v.id}
+            </button>
+          </div>
+        );
+      })}
+      {!rows.length && !busy && !msg && (
+        <p>
+          {versions.length
+            ? "Không tìm thấy phiên bản phù hợp."
+            : "Chưa có phiên bản nào."}
+        </p>
+      )}
+      {pages > 1 && (
+        <div className="hiTools">
+          <button disabled={!page} onClick={() => move(page - 1)}>
+            Trước
+          </button>{" "}
+          Trang {page + 1} / {pages}{" "}
+          <button disabled={page + 1 >= pages} onClick={() => move(page + 1)}>
+            Sau
+          </button>
+        </div>
+      )}
     </div>
   );
 }
 export default function Colline() {
-  useEffect(() => {
-    const u = new URL(window.location.href);
-    if (u.searchParams.has("key")) {
-      u.searchParams.delete("key");
-      window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+  const [result, R] = useState<any>(),
+    [error, E] = useState("");
+  const [checking, setChecking] = useState(false);
+  const request = useRef(0);
+  const load = useCallback(async (version?: string, background = false) => {
+    const id = ++request.current;
+    if (!background) R(undefined);
+    setChecking(true);
+    E("");
+    try {
+      const data = await call("open", { version });
+      if (id !== request.current) return;
+      if (data.report) data.report.mentions = new Map(data.report.mentions);
+      R(data);
+    } catch (e) {
+      if (id === request.current) E(e.message || "Không thể kết nối.");
+    } finally {
+      if (id === request.current) setChecking(false);
     }
   }, []);
-
-  const [data, setData] = useState<ReturnType<typeof loadColline>>();
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [files, F] = useState<Files>();
-  const [version, V] = useState("");
-  function open(input: Files, id = "") {
-    setData(loadColline(input));
-    F(input);
-    V(id);
-    setError("");
-  }
-  async function read(files: File[]) {
-    setBusy(true);
-    setError("");
-    setData(undefined);
+  const retry = useCallback(() => load(undefined, true), [load]);
+  useEffect(() => {
+    if (new URL(location.href).searchParams.has("key"))
+      history.replaceState(null, "", "/colline");
+    load();
+    let sub,
+      identity = "";
     try {
-      const input: Record<string, string> = {};
-      for (const f of files) {
-        if (!names.some((n) => f.name === n + ".csv")) continue;
-        if (f.name in input || f.size > 10 * 1024 * 1024)
-          throw Error("Tệp trùng hoặc vượt 10 MB · " + f.name);
-        input[f.name] = await f.text();
-      }
-      open(input);
-    } catch (err) {
-      setError(String(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-  if (data)
+      sub = auth().onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT") {
+          request.current++;
+          R(undefined);
+          location.replace("/login");
+        }
+        if (session) {
+          if (identity && session.user.id !== identity) location.reload();
+          identity = session.user.id;
+        }
+      }).data.subscription;
+    } catch {}
+    return () => {
+      request.current++;
+      sub?.unsubscribe();
+    };
+  }, []);
+  if (result?.pending)
+    return (
+      <Pending
+        email={result.email}
+        check={retry}
+        busy={checking}
+        error={error}
+        logout={logout}
+      />
+    );
+  if (result?.report)
     return (
       <Report
-        d={data}
-        files={files}
-        version={version}
-        close={() => {
-          setData(undefined);
-          F(undefined);
-          V("");
-        }}
+        d={result.report}
+        version={result.version}
+        profile={result.profile}
+        load={load}
       />
     );
   return (
     <div className="colline">
-      <a href="/">← HotelInsight · Trang chính</a>
       <div className="coHero">
-        <small>HOTELINSIGHT　 /　 DL001　 •　 ĐÀ LẠT</small>
         <h1>Colline Hotel</h1>
-        <>
-          <p>
-            Chọn thư mục HotelInsight đã giải nén chứa các thư mục 02, 03 và 04.
-            Bảy tệp CSV được đọc trong trình duyệt và không được lưu khi tải lại
-            trang.
-          </p>
-          <input
-            aria-label="Chọn thư mục"
-            type="file"
-            multiple
-            {...{ webkitdirectory: "" }}
-            disabled={busy}
-            onChange={(ev) => {
-              read(Array.from(ev.target.files || []));
-              ev.target.value = "";
-            }}
-          />
-        </>
+        <p>
+          {error ||
+            (result ? "Chưa có dữ liệu." : "Đang kiểm tra quyền truy cập…")}
+        </p>
+        {(error || result) && (
+          <>
+            <button onClick={() => load()}>Thử lại</button>{" "}
+            <button onClick={logout}>Đăng xuất</button>{" "}
+            <a href="/login">Đăng nhập</a>
+          </>
+        )}
       </div>
-      <Storage open={open} />
-      {error && <p role="alert">{error}</p>}
+      {result?.profile.role === "admin" && (
+        <>
+          <Datasets load={load} />
+          <Users me={result.profile.id} />
+        </>
+      )}
     </div>
   );
 }
 function Report({
   d,
-  files,
   version,
-  close,
+  profile,
+  load,
 }: {
   d: ReturnType<typeof loadColline>;
-  files: Files;
   version: string;
-  close: () => void;
+  profile: Profile;
+  load: (v?: string) => void;
 }) {
+  const [person, setPerson] = useState(profile);
+  const [showAccount, show] = useState(false);
+  const trigger = <AccountButton person={person} open={() => show(true)} />;
+  const admin = profile.role === "admin";
   const [p, P] = useState(0),
     [query, Q] = useState("");
   function nav(i: number) {
@@ -227,7 +345,7 @@ function Report({
 
   return (
     <>
-      <Sidebar p={p} nav={nav} />
+      <Sidebar accountButton={trigger} account={profile} p={p} nav={nav} />
       <main className="coDash">
         <header>
           <div>
@@ -237,8 +355,21 @@ function Report({
               DL001 · Đà Lạt · {version ? "PostgreSQL #" + version : "7 CSV"}
             </span>
           </div>
-          <button onClick={() => nav(7)}>Quản lý dữ liệu</button>
+          {admin && (
+            <button onClick={() => nav(p === 7 ? 8 : 7)}>
+              {p === 7 ? pages[8] : pages[7]}
+            </button>
+          )}
+          {trigger}
         </header>
+        {showAccount && (
+          <AccountDialog
+            person={person}
+            update={setPerson}
+            close={() => show(false)}
+            logout={logout}
+          />
+        )}
         {p === 0 && (
           <>
             <div className="coGrid">
@@ -532,7 +663,7 @@ function Report({
             </div>
           </>
         )}
-        {p === 6 && (
+        {admin && p === 6 && (
           <>
             {" "}
             <div className="coPanel">
@@ -584,25 +715,8 @@ function Report({
             </div>
           </>
         )}
-        {p === 7 && (
-          <div className="coPanel">
-            <h2>Quản lý dữ liệu</h2>
-            <p>
-              {r.length} đánh giá · {r.length - mentions.size} chưa có ABSA ·{" "}
-              {r.filter((x) => !x.review_date).length} thiếu ngày
-            </p>
-            <p>
-              {version
-                ? "Đang xem phiên bản #" +
-                  version +
-                  ". Đóng trang không xóa bản đã lưu."
-                : "Dữ liệu nhập từ máy sẽ mất khi tải lại nếu chưa lưu."}
-            </p>
-            {!version && <Storage files={files} />}
-            <button onClick={close}>Đóng dữ liệu</button>　
-            <a href="/">Về trang chính</a>
-          </div>
-        )}
+        {admin && p === 8 && <Users me={profile.id} />}{" "}
+        {admin && p === 7 && <Datasets current={version} load={load} />}{" "}
       </main>
     </>
   );

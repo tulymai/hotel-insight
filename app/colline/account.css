@@ -1,0 +1,164 @@
+.hiAvatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: #f5dfa9;
+  color: #113e30;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font: 600 15px "Be Vietnam Pro";
+}
+.hiAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+aside .hiAccount {
+  margin-top: auto;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 5px;
+  text-align: left;
+}
+aside .hiAccount span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+aside .hiAccount small {
+  display: block;
+  color: #dbc89b;
+  font-size: 11px;
+}
+.mini .hiAccount svg {
+  display: none;
+}
+.coDash header .hiAccount {
+  display: none;
+}
+@media (max-width: 1150px) {
+  aside .hiAccount {
+    display: none;
+  }
+  .coDash header .hiAccount {
+    display: flex;
+    padding: 2px;
+    border-radius: 50%;
+  }
+  .coDash header .hiAccount span,
+  .coDash header .hiAccount svg {
+    display: none;
+  }
+}
+.hiDialog {
+  padding: 0;
+  border: none;
+  width: min(420px, 92vw);
+  border-radius: 22px;
+  background: white;
+  color: #173d31;
+  box-shadow: 0 18px 80px #09241c40;
+  max-height: 90dvh;
+}
+.hiDialog::backdrop {
+  background: #071d1899;
+  backdrop-filter: blur(4px);
+}
+.hiIdentity {
+  position: relative;
+  background:
+    linear-gradient(120deg, #0b3027f5, #103c30c9),
+    url(/resort.webp) center 60% / cover;
+  color: white;
+  text-align: center;
+  padding: 28px 16px 24px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.hiIdentity .hiAvatar {
+  margin: auto;
+  width: 72px;
+  height: 72px;
+  font-size: 24px;
+  border: 2px solid #edcf91;
+}
+.hiIdentity h2 {
+  font: 600 28px "Playfair Display";
+  color: white;
+  margin: 12px 0 5px;
+}
+.hiIdentity small {
+  display: block;
+  color: #f5dfa9;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.hiIdentity .hiClose {
+  display: grid;
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  border-radius: 50%;
+  background: #ffffff25;
+  color: white;
+}
+.hiOptions {
+  padding: 12px 23px 20px;
+}
+.hiOptions button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: white;
+  padding: 16px 6px;
+  text-align: left;
+  font-weight: 600;
+}
+.hiOptions svg {
+  width: 19px;
+  height: 19px;
+}
+.hiOptions button svg:nth-child(2) {
+  margin-left: auto;
+}
+.hiOptions .hiExit {
+  border-top: 1px solid #eee4d4;
+  border-radius: 0;
+  color: #a4422b;
+  margin-top: 6px;
+}
+.hiOptions .hiSave {
+  background: #134b39;
+  color: white;
+  justify-content: center;
+  margin-top: 18px;
+}
+.hiOptions label {
+  display: block;
+  color: #183f30;
+  letter-spacing: 0;
+  font-size: 14px;
+  padding: 5px 0;
+}
+.hiOptions input {
+  width: 100%;
+  margin-top: 6px;
+  cursor: text;
+  border: 1px solid #dfded6;
+  background: #faf9f5;
+}
+.hiOptions p[role="alert"] {
+  color: #a4422b;
+}
+.hiOptions p[role="status"] {
+  background: #edf7ef;
+  padding: 10px;
+  display: flex;
+  gap: 8px;
+}

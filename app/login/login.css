@@ -1,0 +1,167 @@
+.hiLogin {
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  min-height: 100dvh;
+  color: #093f30;
+  background: #fffcf6;
+}
+.lux {
+  display: flex;
+  align-items: end;
+  padding: 4vw;
+  background:
+    linear-gradient(transparent 53%, #022d20ee),
+    url(/resort.webp) center/cover;
+  color: white;
+  font:
+    600 3.8vw/1.25 "Playfair Display",
+    serif;
+}
+.lux div:before {
+  display: block;
+  width: 95px;
+  height: 3px;
+  background: #e2bf6b;
+  content: "";
+  margin-bottom: 20px;
+}
+.entry {
+  display: grid;
+  place-items: center;
+  padding: 34px 5vw;
+}
+.entry > div {
+  width: 100%;
+  max-width: 455px;
+}
+.word {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    600 clamp(27px, 2.5vw, 42px) "Playfair Display",
+    serif;
+}
+.word b {
+  border: 2px solid;
+  border-radius: 50% 50% 0 0;
+  border-bottom: 4px solid #b88735;
+  padding: 0 9px;
+}
+.entry h1 {
+  font:
+    600 clamp(36px, 3.5vw, 58px) "Playfair Display",
+    serif;
+  margin: 4vh 0 5px;
+}
+.entry p {
+  color: #626961;
+  margin: 0 0 26px;
+}
+.entry label {
+  display: block;
+  font-weight: 600;
+  margin: 16px 0 0;
+}
+.entry label div,
+.entry .google,
+.entry .enter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 14px;
+  min-height: 52px;
+  border: 1px solid #cbc9bf;
+  background: white;
+  border-radius: 10px;
+  margin-top: 7px;
+  width: 100%;
+}
+.entry label div:focus-within {
+  outline: 2px solid #17634e;
+}
+.entry label div svg {
+  color: #526059;
+  width: 19px;
+}
+.entry input {
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+  background: white;
+  cursor: text;
+  outline: 0;
+  padding: 10px 0;
+}
+.entry button {
+  font-weight: 600;
+  background: none;
+  padding: 0;
+}
+.entry .forgot {
+  display: block;
+  margin: 12px 0 0 auto;
+}
+.entry .enter {
+  background: #084934;
+  color: white;
+  margin: 24px 0 0;
+  border: 0;
+  font-size: 16px;
+}
+.entry .or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #697369;
+  margin: 15px 0;
+  font-size: 13px;
+}
+.entry .or:before,
+.entry .or:after {
+  content: "";
+  height: 1px;
+  background: #ddd7cb;
+  flex: 1;
+}
+.entry .google b {
+  font: bold 22px Arial;
+  color: #356dcc;
+}
+.entry .switch,
+.entry a {
+  text-align: center;
+  display: block;
+  margin-top: 18px;
+  color: #5d6860;
+}
+.entry .switch button {
+  color: #074831;
+}
+.entry a {
+  font-size: 13px;
+}
+.entry p[role] {
+  background: #faf0d8;
+  padding: 12px;
+  margin: 14px 0;
+  color: #705220;
+}
+@media (max-width: 780px) {
+  .hiLogin {
+    display: block;
+  }
+  .lux {
+    height: 20vh;
+    font-size: 24px;
+    background-position: 50% 62%;
+  }
+  .entry {
+    padding: 24px;
+  }
+  .entry h1 {
+    margin-top: 22px;
+  }
+}
+.entry label {color:#123e31;padding:0;letter-spacing:0;font-size:15px}

@@ -1,0 +1,80 @@
+.hiHistory .hiImport,
+.hiHistory .hiTools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.hiHistory .hiImport {
+  background: #123d30;
+  color: white;
+  border-radius: 15px;
+  padding: 22px;
+  justify-content: space-between;
+}
+.hiHistory .hiImport h2 {
+  color: #ffe6ad;
+}
+.hiImport > div {
+  flex: 1 1 340px;
+}
+.hiHistory input {
+  max-width: 100%;
+  padding: 11px;
+  border: 1px solid #d6dccf;
+  border-radius: 9px;
+  background: white;
+  color: #153728;
+}
+.hiTools h2 {
+  margin-right: auto;
+}
+.hiHistory .hiRevision {
+  display: grid;
+  grid-template-columns: 1.4fr 1.4fr 0.7fr 0.8fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 14px;
+  border-top: 1px solid #e4e7de;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.hiRevision[data-active="true"] {
+  background: #edf6ef;
+  border-radius: 12px;
+}
+.hiRevision b,
+.hiRevision strong {
+  font-size: 16px;
+  line-height: 1.8;
+}
+.hiRevision b {
+  display: block;
+}
+.hiRevision small {
+  background: #fae7b8;
+  padding: 4px 9px;
+  border-radius: 20px;
+  color: #57421b;
+}
+.hiHistory .hiRevision button:disabled {
+  background: transparent;
+  color: #146349;
+  opacity: 1;
+}
+@media (max-width: 950px) {
+  .hiHistory .hiRevision {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hiRevision button {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 530px) {
+  .hiRevision > div:nth-child(-n + 2) {
+    grid-column: 1/-1;
+  }
+  .hiHistory.coPanel {
+    padding: 12px;
+  }
+}

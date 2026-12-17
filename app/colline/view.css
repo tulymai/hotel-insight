@@ -145,3 +145,6 @@
   max-width: 100%;
   cursor: text;
 }
+.coHero button,.coHero a{color:#123826;background:#f6dfac;padding:10px;border-radius:8px}
+aside footer span{overflow-wrap:anywhere}
+@media(min-width:560px) and (max-width:1180px){.coDash header+.coGrid{grid-template-columns:1fr 1fr}}
