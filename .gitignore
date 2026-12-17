@@ -2,3 +2,7 @@ node_modules/
 .next/
 .env*
 next-env.d.ts
+
+# Local datasets and certificates
+/HotelInsight/
+/certs/

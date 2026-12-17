@@ -1,0 +1,147 @@
+.colline {
+  max-width: 1250px;
+  margin: auto;
+  padding: 3vw;
+  color: #163827;
+}
+.colline a {
+  color: #186747;
+  font-weight: 600;
+}
+.coHero,
+.coPanel,
+.coGrid > div {
+  padding: clamp(16px, 3vw, 34px);
+  border-radius: 18px;
+  background: white;
+  margin: 16px 0;
+  box-shadow: 0 3px 14px #152c1810;
+}
+.coHero {
+  background: linear-gradient(120deg, #102f23, #246049);
+  color: #fff;
+}
+.coHero small {
+  color: #f7d896;
+}
+.coHero h1,
+.colline h2 {
+  font-family: "Playfair Display", serif;
+  margin: 8px 0;
+  font-size: 28px;
+}
+.coHero h1 {
+  font-size: 42px;
+}
+.coHero input {
+  color: #163827;
+  max-width: 100%;
+}
+.coGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+}
+.coGrid > div {
+  margin: 0;
+  padding: 20px;
+}
+.coGrid strong {
+  display: block;
+  font-size: 28px;
+}
+.coPanel {
+  overflow: auto;
+}
+.coPanel th {
+  background: #edf3ed;
+  white-space: nowrap;
+}
+.coRow {
+  padding: 18px 0;
+  border-top: 1px solid #ede9df;
+  overflow-wrap: anywhere;
+}
+.coRow b {
+  color: #185538;
+  font-size: 17px;
+}
+.coRow span,
+.coPanel select {
+  display: inline-block;
+  margin: 3px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #edf3ed;
+}
+.coRow .neg {
+  background: #fff0e9;
+  color: #993b20;
+}
+.coDash header h1 {
+  font:
+    600 clamp(30px, 4vw, 48px) "Playfair Display",
+    serif;
+  margin: 8px 0 18px;
+}
+.coDash header button,
+.coDash .coPanel button {
+  background: #f5deb1;
+  color: #153729;
+  font-weight: 600;
+}
+.coDash .coGrid {
+  margin-top: 18px;
+}
+.coDash .coStack {
+  display: block;
+  width: 100%;
+  background: none;
+  text-align: left;
+  padding: 9px 0;
+  color: inherit;
+}
+.coDash .coStack b {
+  float: right;
+}
+.coDash .coStack div {
+  display: flex;
+  height: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #90ac984d;
+  margin-top: 7px;
+}
+.coDash .coPanel {
+  min-width: 0;
+  max-width: 100%;
+}
+.coDash .coPanel input {
+  max-width: 100%;
+  cursor: text;
+}
+.coDash .coPanel a {
+  color: #164e36;
+}
+.coDash .coPanel select {
+  max-width: 98%;
+}
+.coDash article > * {
+  min-width: 0;
+}
+.coDB {
+  background: #fff;
+  border: 1px solid #dccba8;
+  padding: 20px;
+  margin: 18px 0;
+  border-radius: 16px;
+}
+.coDB button {
+  background: #154732;
+  color: white;
+  margin: 5px;
+}
+.coDB input {
+  max-width: 100%;
+  cursor: text;
+}

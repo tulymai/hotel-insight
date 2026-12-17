@@ -16,17 +16,22 @@ import {
   type Table,
 } from "../data/importer";
 import "./manager.css";
+import type { LibraryState } from "./useCatalog";
+import { Trash2, CheckCircle2 } from "lucide-react";
 export default function Manager({
-  active,
-  saved,
-  apply,
-  clear,
+  library,
+  mock,
 }: {
-  active: boolean;
-  saved: Dataset | null;
-  apply: (d: Dataset | null) => void;
-  clear: () => void;
+  library: LibraryState;
+  mock: () => void;
 }) {
+  const { current, entries, temp, run } = library;
+  const [name, N] = useState(""),
+    [deleting, D] = useState("");
+  const duplicate = entries.some(
+    (e) =>
+      e.name.toLocaleLowerCase("vi") === name.trim().toLocaleLowerCase("vi"),
+  );
   const [files, set] = useState<Partial<Record<Kind, Table>>>({}),
     [error, fail] = useState(""),
     [preview, P] = useState<Dataset | null>(null),
@@ -64,32 +69,92 @@ export default function Manager({
         <Database />
         <div>
           <h2>Quản lý dữ liệu</h2>
-          {active ? "Đang dùng CSV đã nhập" : "Đang dùng dữ liệu mô phỏng"} · Xử
-          lý trong bộ nhớ của tab này
+          {temp
+            ? "Đang dùng CSV tạm trong tab"
+            : current
+              ? "Đang dùng · " + current.entry.name
+              : "Đang dùng dữ liệu mô phỏng"}
         </div>
-        {saved && (
-          <>
-            <button onClick={() => apply(active ? null : saved)}>
-              {active ? "Dùng dữ liệu mẫu" : "Dùng lại CSV"}
-            </button>
-            <button
-              onClick={() => {
-                clear();
-                set({});
-                P(null);
-                fail("");
-              }}
-            >
-              Bỏ dữ liệu nhập
-            </button>
-          </>
+        {(temp || current) && (
+          <button disabled={library.busy} onClick={mock}>
+            Dùng dữ liệu mẫu
+          </button>
         )}
+      </section>
+      <section className="vault">
+        <h2>
+          Bộ dữ liệu đã lưu <span>{entries.length}</span>
+        </h2>
+        <p>
+          Lưu trên trình duyệt này, theo địa chỉ website. Không đồng bộ giữa máy
+          hoặc giữa localhost và Vercel.
+        </p>
+        {!entries.length && (
+          <div className="vaultBlank">
+            Chưa lưu bộ dữ liệu nào. Chọn ba tệp bên dưới để bắt đầu.
+          </div>
+        )}
+        {entries.map((e) => {
+          const selected = !temp && current?.entry.id === e.id;
+          return (
+            <div className="vaultRow" key={e.id} data-selected={selected}>
+              <Database size={19} />
+              <div>
+                <b>{e.name}</b>
+                <small>
+                  {e.hotels} khách sạn · {e.reviews} đánh giá · {e.mentions}{" "}
+                  lượt đề cập
+                </small>
+                <small>
+                  Nhập lúc {new Date(e.created).toLocaleString("vi-VN")}
+                </small>
+              </div>
+              {selected ? (
+                <strong>
+                  <CheckCircle2 size={15} /> Đang dùng
+                </strong>
+              ) : (
+                <button
+                  disabled={library.busy}
+                  onClick={() => run({ type: "use", id: e.id })}
+                >
+                  Sử dụng
+                </button>
+              )}
+              <button
+                className="remove"
+                disabled={library.busy}
+                aria-label={"Xóa " + e.name}
+                onClick={() => D(e.id)}
+              >
+                <Trash2 size={16} />
+              </button>
+              {deleting === e.id && (
+                <div className="confirm">
+                  Xóa vĩnh viễn “{e.name}” khỏi trình duyệt?{" "}
+                  {selected && "Dashboard sẽ về dữ liệu mẫu."}
+                  <button onClick={() => D("")}>Hủy</button>
+                  <button
+                    disabled={library.busy}
+                    className="remove"
+                    onClick={async () => {
+                      await run({ type: "delete", id: e.id });
+                      D("");
+                    }}
+                  >
+                    Xác nhận xóa
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </section>
       <section>
         <h2>1 · Chọn ba tệp CSV</h2>
         <p>
           Dùng UTF-8, tối đa 5 MB mỗi tệp. Dữ liệu nhập không gửi lên máy chủ.
-          Tải lại trang sẽ xóa dữ liệu nhập.
+          Chỉ sử dụng tệp đã ẩn danh.
         </p>
         <label
           className="dmDrop"
@@ -234,15 +299,53 @@ export default function Manager({
                 </tbody>
               </table>
             </div>
-            <button className="dmBtn" onClick={() => apply(preview)}>
-              Áp dụng vào dashboard →
-            </button>
+            <div className="vaultSave">
+              <label>
+                Tên bộ dữ liệu
+                <input
+                  type="text"
+                  placeholder="Ví dụ: An Nhiên tháng 11"
+                  value={name}
+                  onChange={(e) => N(e.target.value)}
+                  maxLength={80}
+                />
+              </label>
+              {duplicate && (
+                <p role="alert">
+                  Tên này đã có. Hãy đặt tên khác để giữ cả hai phiên bản.
+                </p>
+              )}
+              <div>
+                <button
+                  className="dmBtn"
+                  disabled={library.busy || !name.trim() || duplicate}
+                  onClick={() =>
+                    run({ type: "save", name: name.trim(), data: preview })
+                  }
+                >
+                  Lưu và áp dụng →
+                </button>
+                <button
+                  disabled={library.busy}
+                  onClick={() => library.temporary(preview)}
+                >
+                  Dùng tạm trong tab
+                </button>
+              </div>
+              <small>
+                Dùng tạm không lưu CSV. Khi tải lại, bộ đã lưu trước đó hoặc dữ
+                liệu mẫu sẽ được mở.
+              </small>
+            </div>
           </>
         )}
       </section>
       <section>
         <h2>3 · Phạm vi kết quả</h2>
-        <p>ABSA · {preview || saved ? "Đã nhận nhãn từ CSV" : "Chờ tệp"}</p>
+        <p>
+          ABSA ·{" "}
+          {preview || current || temp ? "Đã nhận nhãn từ CSV" : "Chờ tệp"}
+        </p>
         <p>
           PRCA và ưu tiên · Tính thử tại trình duyệt khi đủ dữ liệu. Chưa nhập
           hệ số hoặc thứ hạng của partner.

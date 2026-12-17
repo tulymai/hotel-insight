@@ -758,3 +758,30 @@ main header div select {
 aside button {
   flex-shrink: 0;
 }
+.restore {
+  padding: 40px;
+  color: #1a5037;
+}
+.thinList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.thinList button {
+  background: #ffffff16;
+  color: #ffebc3;
+  font-size: 12px;
+  padding: 7px;
+}
+header div span {
+  overflow-wrap: anywhere;
+}
+main .bar {
+  grid-template-columns: 32px 78px 1fr 55px 90px;
+}
+@media (max-width: 600px) {
+  main .bar {
+    grid-template-columns: 28px 68px 1fr 48px;
+  }
+}

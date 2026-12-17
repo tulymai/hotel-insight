@@ -1,4 +1,6 @@
 "use client";
+import { eligible, minimum } from "../data/evidence";
+
 import { useMemo, useState, useEffect } from "react";
 import {
   ArrowUpRight,
@@ -126,9 +128,11 @@ export default function Priorities({
   const [focus, choose] = useState(initial),
     [volume, mode] = useState(false);
   const model = useMemo(() => impact(rows), [rows]);
-  const sorted = volume
+  const ordered = volume
     ? [...rank].sort((a, b) => b.counts[1] - a.counts[1])
     : rank;
+  const candidates = ordered.filter(eligible);
+  const sorted = [...candidates, ...ordered.filter((x) => !eligible(x))];
   const item = sorted.find((x) => x.i === focus) ?? sorted[0];
   const { i, name, total, counts } = item;
   const fit = model?.[i];
@@ -140,28 +144,40 @@ export default function Priorities({
     (x, k) => bad.findIndex((y) => y.r.source === x.r.source) === k,
   );
   const index = sorted.indexOf(item);
-  const strongest = sorted[0];
+  const strongest = candidates[0];
+  const maxBad = Math.max(...ordered.map((r) => r.counts[1]), 1);
   const metric = volume ? "số lượt chê" : "tỷ lệ tiêu cực";
   return (
     <div className="pr">
-      <section className="prBanner">
-        <Flag size={22} />
-        <div>
-          <small>ƯU TIÊN KIỂM TRA ĐẦU TIÊN</small>
-          <h2>{strongest.name}</h2>
-        </div>
-        <p>
-          <b>
-            {strongest.counts[1]} / {strongest.total}
-          </b>{" "}
-          lượt đề cập tiêu cực · {rate(strongest.counts[1], strongest.total)}
-          <br />
-          Xếp theo {metric} trong phạm vi bộ lọc.
-        </p>
-        <button onClick={() => choose(strongest.i)}>
-          Xem lý do <ArrowUpRight size={16} />
-        </button>
-      </section>
+      {strongest ? (
+        <section className="prBanner">
+          <Flag size={22} />
+          <div>
+            <small>ƯU TIÊN KIỂM TRA ĐẦU TIÊN</small>
+            <h2>{strongest.name}</h2>
+          </div>
+          <p>
+            <b>
+              {strongest.counts[1]} / {strongest.total}
+            </b>{" "}
+            lượt đề cập tiêu cực · {rate(strongest.counts[1], strongest.total)}
+            <br />
+            Xếp theo {metric} trong phạm vi bộ lọc.
+          </p>
+          <button onClick={() => choose(strongest.i)}>
+            Xem lý do <ArrowUpRight size={16} />
+          </button>
+        </section>
+      ) : (
+        <section className="prBanner">
+          <Flag />
+          <div>
+            <h2>Chưa đủ bằng chứng để xếp hạng</h2>Chỉ xếp hạng dịch vụ có lời
+            chê và ít nhất {minimum} lượt đề cập. Bạn vẫn có thể đọc phản hồi
+            bên dưới.
+          </div>
+        </section>
+      )}
       <div className="prGrid">
         <section className="prList">
           <h2>Thứ tự kiểm tra</h2>
@@ -186,7 +202,7 @@ export default function Priorities({
               key={r.i}
               onClick={() => choose(r.i)}
             >
-              <span>0{j + 1}</span>
+              <span>{eligible(r) ? "0" + (j + 1) : "—"}</span>
               <div>
                 <b>{r.name}</b>
                 <strong>
@@ -197,13 +213,15 @@ export default function Priorities({
                     style={{
                       width:
                         (100 * r.counts[1]) /
-                          ((volume ? strongest.counts[1] : r.total) || 1) +
+                          ((volume ? maxBad : r.total) || 1) +
                         "%",
                     }}
                   />
                 </i>
                 <small>
-                  {r.counts[1]} lượt chê / {r.total} lượt đề cập
+                  {r.counts[1]} lượt chê / {r.total} lượt đề cập{" "}
+                  {!eligible(r) &&
+                    (r.total < minimum ? "· Mẫu nhỏ" : "· Không xếp hạng")}
                 </small>
               </div>
             </button>
@@ -212,7 +230,8 @@ export default function Priorities({
             {volume
               ? "Số lượt cho biết quy mô phản hồi. Thanh dài nhất là số lượt chê lớn nhất."
               : "Tỷ lệ = lượt chê / lượt đề cập từng dịch vụ. Khi bằng nhau, ưu tiên dịch vụ có nhiều lượt đề cập hơn."}{" "}
-            Đây là xếp hạng thử nghiệm. Hệ số PRCA được trình bày riêng.
+            Ngưỡng demo là {minimum} lượt đề cập và có ít nhất một lời chê. Hệ
+            số PRCA được trình bày riêng.
           </small>
         </section>
         <div className="prDetail">
@@ -220,18 +239,22 @@ export default function Priorities({
             <div className="prHead">
               <h2>{name}</h2>
               <b>
-                Hạng {index + 1}/{sorted.length}
+                {eligible(item)
+                  ? "Hạng " + (index + 1) + "/" + candidates.length
+                  : "Chưa xếp hạng"}
               </b>
             </div>
             <p>
-              {i === 4
-                ? "Vị trí khó thay đổi. Hãy kiểm tra các phản hồi về chỉ đường và khả năng tiếp cận."
-                : name +
-                  " đứng thứ " +
-                  (index + 1) +
-                  " theo " +
-                  metric +
-                  "."}{" "}
+              {!eligible(item)
+                ? "Chưa đủ điều kiện ưu tiên."
+                : i === 4
+                  ? "Vị trí khó thay đổi. Hãy kiểm tra các phản hồi về chỉ đường và khả năng tiếp cận."
+                  : name +
+                    " đứng thứ " +
+                    (index + 1) +
+                    " theo " +
+                    metric +
+                    "."}{" "}
               Có {counts[1]} lượt chê từ {evidence.length} nền tảng.
             </p>
             <div className="prNumbers">

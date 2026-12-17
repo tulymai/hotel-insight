@@ -3,12 +3,16 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, ChartNoAxesColumn, Info } from "lucide-react";
 import { Review, analyze, aspects, sources, labels } from "../data/service";
 import "./platforms.css";
+import { eligible, minimum } from "../data/evidence";
 const fmt = (v: number) =>
   v.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
 function summarize(rows: Review[]) {
   const sorted = analyze(rows);
   const byAspect = [...sorted].sort((a, b) => a.i - b.i);
-  const ranks = byAspect.map((x) => (x.total ? sorted.indexOf(x) + 1 : null));
+  const qualified = sorted.filter(eligible);
+  const ranks = byAspect.map((x) =>
+    eligible(x) ? qualified.indexOf(x) + 1 : null,
+  );
   return {
     byAspect,
     ranks,
@@ -266,8 +270,8 @@ export default function Platforms({
         </div>
         <p>
           Xếp hạng tạm theo tỷ lệ tiêu cực giảm dần, độc lập với bộ lọc cảm xúc
-          phía trên. Nếu bằng tỷ lệ, ưu tiên nhiều lượt đề cập hơn rồi đến thứ
-          tự dịch vụ.
+          phía trên. Cần ít nhất {minimum} lượt đề cập và có lời chê. Nếu bằng
+          tỷ lệ, ưu tiên nhiều lượt đề cập hơn rồi đến thứ tự dịch vụ.
         </p>
         <div className="pcScroll">
           <table className="pcRanks">

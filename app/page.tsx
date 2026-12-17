@@ -1,16 +1,10 @@
 "use client";
-import { useState, useMemo, useEffect, useRef, Fragment } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import {
-  PanelLeft,
   CalendarDays,
   ChevronDown,
-  LayoutGrid,
   MessageCircleMore,
   Layers,
-  ChartColumn,
-  Scale,
-  Target,
-  FlaskConical,
   Star,
   ThumbsUp,
   ThumbsDown,
@@ -24,35 +18,18 @@ import {
   labels,
   Review,
 } from "../data/service";
+import { useCatalog } from "./useCatalog";
+import { eligible, minimum, periodsFor } from "../data/evidence";
 import Manager from "./Manager";
 import type { Dataset } from "../data/importer";
-import { Database } from "lucide-react";
+
 import Research from "./Research";
 import Priorities from "./Priorities";
 import Impact from "./Impact";
 import Platforms from "./Platforms";
 import AspectView from "./AspectView";
 import Explorer from "./Explorer";
-const pages = [
-  "Tổng quan",
-  "Đánh giá",
-  "Khía cạnh dịch vụ",
-  "So sánh nền tảng",
-  "Tác động phi đối xứng",
-  "Ưu tiên cải thiện",
-  "Thực nghiệm",
-  "Quản lý dữ liệu",
-];
-const icons = [
-  LayoutGrid,
-  MessageCircleMore,
-  Layers,
-  ChartColumn,
-  Scale,
-  Target,
-  FlaskConical,
-  Database,
-];
+import Sidebar, { pages } from "./Sidebar";
 const fmt = (n: number) =>
   n.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
 function metrics(list: Review[]) {
@@ -74,47 +51,61 @@ function Trend({ rows }: { rows: Review[] }) {
       if (!active || !el.current) return;
       el.current.classList.remove("loading");
       const chart = e.init(el.current);
-      const groups = Array.from({ length: 10 }, (_, i) =>
-        rows.filter((r) => Math.min(9, Math.floor((r.day - 1) / 3)) === i),
-      );
+      const periods = periodsFor(rows);
+      const tiny = rows.length < minimum;
+      const groups = periods.map((p) => p.items);
       chart.setOption({
         color: ["#03885d", "#ec7055", "#9ba7ad"],
-        tooltip: { trigger: "axis", valueFormatter: (n: number) => n + "%" },
+        tooltip: {
+          trigger: "axis",
+          valueFormatter: (n: number) => (tiny ? n + " lượt" : n + "%"),
+        },
         legend: { bottom: 0, icon: "circle" },
         grid: { left: 45, right: 55, top: 15, bottom: 58 },
         xAxis: {
           type: "category",
-          boundaryGap: false,
-          data: groups.map((_, i) => 1 + i * 3 + "/" + rows[0].month),
+          boundaryGap: tiny || groups.length === 1,
+          data: periods.map(
+            ({ start, end }) =>
+              (start === end ? start : start + "–" + end) + "/" + rows[0].month,
+          ),
         },
         yAxis: {
           type: "value",
-          max: 100,
-          axisLabel: { formatter: "{value}%" },
+          max: tiny ? undefined : 100,
+          minInterval: 1,
+          axisLabel: { formatter: tiny ? "{value}" : "{value}%" },
           splitLine: { lineStyle: { type: "dashed" } },
         },
         series: labels.map((name, i) => ({
           name,
-          type: "line",
-          smooth: 0.25,
+          type: tiny ? "bar" : "line",
+          barMaxWidth: 42,
+          stack: tiny ? "count" : undefined,
+          smooth: false,
           endLabel: {
-            show: true,
+            show: !tiny,
             formatter: (v: { value: number }) => fmt(v.value) + "%",
             fontWeight: "bold",
             color: ["#08754f", "#b3432a", "#566674"][i],
           },
           labelLayout: { moveOverlap: "shiftY" },
-          showSymbol: false,
+          showSymbol: true,
+          symbolSize: 6,
           lineStyle: { width: 3 },
           areaStyle: i ? undefined : { opacity: 0.08 },
-          data: groups.map((g) =>
-            g.length
-              ? +(
-                  (100 * g.filter((r) => r.sentiment === i).length) /
-                  g.length
-                ).toFixed(1)
-              : null,
-          ),
+          data: tiny
+            ? groups.map((g) =>
+                g.length ? g.filter((r) => r.sentiment === i).length : null,
+              )
+            : groups.map((g) =>
+                g.length
+                  ? +(
+                      (100 * g.filter((r) => r.sentiment === i).length) /
+                      g.length
+                    ).toFixed(1)
+                  : null,
+              ),
         })),
       });
       const ro = new ResizeObserver(() => chart.resize());
@@ -132,15 +123,13 @@ function Trend({ rows }: { rows: Review[] }) {
   return <div className="trend" ref={el} />;
 }
 export default function Home() {
-  const [mini, toggle] = useState(false);
   const [p, go] = useState(0),
     [h, H] = useState(0),
     [period, M] = useState(202611),
     [s, S] = useState(-1),
     [a, A] = useState(-1),
     [sent, F] = useState(-1);
-  const [saved, save] = useState<Dataset | null>(null),
-    [dataset, setDataset] = useState<Dataset | null>(null);
+  const [dataset, setDataset] = useState<Dataset | null>(null);
   const names = dataset?.names ?? hotels;
   const periods = dataset?.periods[h] ?? [202611, 202610, 202609];
   const m = period % 100,
@@ -153,11 +142,14 @@ export default function Home() {
     A(-1);
     F(-1);
   }
-  function apply(d: Dataset | null) {
-    if (d) save(d);
+  const library = useCatalog((d, route) => {
     setDataset(d);
     reset(d);
-    nav(0);
+    if (route) nav(0);
+  });
+  function mock() {
+    if (library.temp && !library.current) library.temporary(null);
+    else void library.run({ type: "use", id: "" });
   }
   const all = useMemo(
     () =>
@@ -237,11 +229,20 @@ export default function Home() {
       {!reviews.length && "Không có đánh giá phù hợp."}
     </>
   );
+  const qualified = rank.filter(eligible);
+  const insufficient = rank.filter((r) => r.total < minimum && r.counts[1]);
+  if (!library.ready) return <div className="restore">Đang mở bộ dữ liệu…</div>;
   const priority = (
     <section className="dark">
       <h2>Ưu tiên cải thiện</h2>
-      {!rank.length && <p>Chưa có nhãn khía cạnh.</p>}
-      {rank.slice(0, 3).map((r, j) => (
+      {!qualified.length && (
+        <p>
+          {insufficient.length
+            ? "Chưa đủ bằng chứng để xếp hạng."
+            : "Chưa có lời chê theo khía cạnh."}
+        </p>
+      )}
+      {qualified.slice(0, 3).map((r, j) => (
         <button
           className="bar"
           title={r.counts[1] + " / " + r.total + " lượt đề cập tiêu cực"}
@@ -255,19 +256,23 @@ export default function Home() {
           </i>
           {fmt(r.priority)}%
           <small>
-            {!r.counts[1]
-              ? "Chưa có lời chê"
-              : j === 0
-                ? "Ưu tiên 1"
-                : j < 3
-                  ? "Tiếp theo"
-                  : "Theo dõi"}
-          </small>
+            {r.counts[1]}/{r.total} lượt
+          </small>{" "}
         </button>
       ))}
       <small>
-        Tỷ lệ tiêu cực trên số lượt đề cập từng dịch vụ · Xếp hạng tạm
+        Tỷ lệ lượt chê · Cần ít nhất {minimum} lượt đề cập mỗi dịch vụ để xếp
+        hạng thử nghiệm.
       </small>
+      {insufficient.length > 0 && (
+        <div className="thinList">
+          {insufficient.slice(0, 3).map((r) => (
+            <button key={r.i} onClick={() => nav(5, r.i)}>
+              {r.name} · {r.counts[1]}/{r.total} lượt chê
+            </button>
+          ))}
+        </div>
+      )}
       {!p && (
         <button className="cta" onClick={() => nav(5)}>
           Xem lý do và bằng chứng →
@@ -277,60 +282,25 @@ export default function Home() {
   );
   return (
     <>
-      <aside className={mini ? "mini" : ""}>
-        <strong>
-          <em>H</em> <span>HotelInsight</span>
-        </strong>
-        <button
-          className="toggle"
-          aria-label={mini ? "Mở rộng menu" : "Thu gọn menu"}
-          onClick={() => toggle(!mini)}
-        >
-          <PanelLeft size={18} />
-        </button>
-        {icons.map((Icon, i) => (
-          <Fragment key={i}>
-            {(i === 1 || i === 5 || i === 7) && (
-              <label>
-                {i === 7 ? "HỆ THỐNG" : i === 1 ? "PHÂN TÍCH" : "QUYẾT ĐỊNH"}
-              </label>
-            )}
-            <button
-              title={pages[i]}
-              aria-label={pages[i]}
-              aria-current={i === p ? "page" : undefined}
-              onClick={(e) => {
-                nav(i);
-                e.currentTarget.scrollIntoView({
-                  block: "nearest",
-                  inline: "nearest",
-                });
-              }}
-            >
-              <Icon size={19} />
-              <span>{pages[i]}</span>
-            </button>
-          </Fragment>
-        ))}
-        <footer>
-          <b>MA</b>
-          <span>
-            Mai Anh<small>Quản lý khách sạn</small>
-          </span>
-        </footer>
-      </aside>
+      <Sidebar p={p} nav={(i) => nav(i)} />
       <main key={p} className={p ? "innerPage" : ""}>
+        <a
+          href="/colline"
+          style={{
+            display: "inline-block",
+            marginBottom: 12,
+            color: "#16543d",
+          }}
+        >
+          Colline · Nhập 7 CSV và xem kết quả mô hình →
+        </a>
+        {library.error && (
+          <div role="alert" className="csvNote">
+            {library.error}
+          </div>
+        )}
         {p === 7 ? (
-          <Manager
-            active={!!dataset}
-            saved={saved}
-            apply={apply}
-            clear={() => {
-              save(null);
-              setDataset(null);
-              reset(null);
-            }}
-          />
+          <Manager library={library} mock={mock} />
         ) : (
           <>
             <header
@@ -365,7 +335,11 @@ export default function Home() {
                   ))}
                 </select>
                 <span>
-                  {dataset ? "CSV đã nhập · Chỉ trong tab" : "Dữ liệu mô phỏng"}
+                  {dataset
+                    ? library.temp
+                      ? "CSV tạm · Chỉ trong tab"
+                      : "CSV · " + library.current?.entry.name
+                    : "Dữ liệu mô phỏng"}
                 </span>
               </div>
               {p !== 3 && p !== 6 && (
@@ -421,7 +395,9 @@ export default function Home() {
                 Đặt lại phạm vi
               </button>
               {dataset && (
-                <button onClick={() => apply(null)}>Dùng dữ liệu mẫu</button>
+                <button disabled={library.busy} onClick={mock}>
+                  {library.busy ? "Đang chuyển…" : "Dùng dữ liệu mẫu"}
+                </button>
               )}
             </div>
             {dataset && (
@@ -470,8 +446,21 @@ export default function Home() {
                     </div>
                     <article>
                       <section>
-                        <h2>Xu hướng cảm xúc</h2>
-                        <small>Nhóm theo 3 ngày · đpt = điểm phần trăm</small>
+                        <h2>
+                          {rows.length < minimum
+                            ? "Số đánh giá theo cảm xúc"
+                            : "Xu hướng cảm xúc"}
+                        </h2>
+                        <small>
+                          {periodsFor(rows)[0]?.start ===
+                          periodsFor(rows)[0]?.end
+                            ? "Theo ngày"
+                            : "Nhóm 3 ngày"}{" "}
+                          · {rows.length} đánh giá{" "}
+                          {rows.length < minimum
+                            ? "· Mẫu nhỏ, chưa nên suy rộng"
+                            : ""}
+                        </small>
                         <Trend rows={rows} />
                       </section>
                       {priority}

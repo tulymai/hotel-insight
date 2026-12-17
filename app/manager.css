@@ -126,3 +126,74 @@
     grid-template-columns: 100%;
   }
 }
+.vault h2 span {
+  font-size: 13px;
+  margin-left: 6px;
+  background: #e6efe9;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.vaultBlank,
+.vaultSave {
+  padding: 15px;
+  background: #faf8f0;
+  border-radius: 10px;
+}
+.vaultRow,
+.vaultSave > div,
+.vaultRow strong {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.vaultRow {
+  padding: 12px 16px;
+  border: 1px solid #e4eae3;
+  border-radius: 12px;
+  margin: 9px 0;
+}
+.vaultRow[data-selected="true"] {
+  border-color: #9fc3ac;
+  background: #f1f8f3;
+}
+.vaultRow > div:first-of-type {
+  flex: 1;
+  min-width: 155px;
+  overflow-wrap: anywhere;
+}
+.vaultRow strong {
+  color: #116248;
+  font-size: 12px;
+  gap: 5px;
+}
+.vaultRow .remove {
+  color: #a33923;
+  background: #ffede6;
+}
+.vaultRow .confirm {
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid #e0d8d0;
+  overflow-wrap: anywhere;
+}
+.confirm button {
+  margin: 4px;
+}
+.dm .vaultSave input {
+  position: static;
+  opacity: 1;
+  background: white;
+  border: 1px solid #c9d9cc;
+  cursor: text;
+  display: block;
+  max-width: 410px;
+  margin: 6px 0;
+}
+.dmHero div {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.dm .vaultSave button:disabled {
+  opacity: 0.5;
+}
