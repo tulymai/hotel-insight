@@ -1,3 +1,4 @@
+import { rootCertificates } from "node:tls";
 import postgres from "postgres";
 import { createHash } from "node:crypto";
 import { loadColline, names } from "../../../data/colline";
@@ -44,17 +45,22 @@ export async function POST(req: Request) {
     const address = new URL(url);
     if (!["postgres:", "postgresql:"].includes(address.protocol)) throw Error();
     address.searchParams.delete("sslmode");
+    const extraCA = process.env.HOTEL_DB_CA_BASE64?.trim();
     sql = postgres(address.toString(), {
       prepare: false,
       max: 1,
       connect_timeout: 30,
       ssl: ["127.0.0.1", "localhost"].includes(address.hostname)
         ? false
-        : { rejectUnauthorized: true },
+        : {
+            rejectUnauthorized: true,
+            ...(extraCA ? { ca: [...rootCertificates, Buffer.from(extraCA, "base64").toString("utf8")] } : {}),
+          },
     });
   } catch {
     return reply({ error: "Kiểm tra HOTEL_DATABASE_URL." }, 500);
   }
+  let stage = "access";
   try {
     const [access] =
       await sql`select role from hotel_private.access_roles where user_id=${user.id} and hotel_id='DL001'`;
@@ -74,6 +80,7 @@ export async function POST(req: Request) {
         { error: "Chỉ quản trị viên được thực hiện thao tác này." },
         403,
       );
+    stage = body.action;
     if (body.action === "users") {
       const users =
         await sql`select u.id,u.email,u.created_at, u.last_sign_in_at,
@@ -152,6 +159,7 @@ export async function POST(req: Request) {
         ).includes("email"),
       };
       if (!row) return reply({ profile });
+      stage = "parse";
       const d = loadColline(row.files);
       return reply({
         profile,
@@ -185,7 +193,9 @@ export async function POST(req: Request) {
     const [old] =
       await sql`select id,created_at from hotel_private.datasets where digest=${digest}`;
     return reply({ ...old, duplicate: true });
-  } catch {
+  } catch (err: unknown) {
+    const code = (err as {code?: unknown} | null)?.code;
+    console.error("[Colline]", stage, typeof code === "string" && /^[A-Z0-9_]{2,64}$/.test(code) ? code : "UNKNOWN");
     return reply(
       {
         error:
